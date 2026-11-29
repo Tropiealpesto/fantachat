@@ -70,9 +70,6 @@ export default function SideDrawer(props: Props) {
           <Section style={{ marginTop: 18 }}>La tua squadra</Section>
           <Item href="/personalizza" title="Personalizza" sub="Colori dello stemma" pathname={pathname} onClose={props.onClose} icon={<><path d="M12 3l5 5a7 7 0 1 1-10 0z" /></>} />
 
-          <Section style={{ marginTop: 18 }}>Account</Section>
-          <Item href="/cancellazione-account" title="Cancellazione account" sub="Gestisci o elimina i tuoi dati" pathname={pathname} onClose={props.onClose} icon={<><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h6M8 16h4" /></>} />
-
           <Section style={{ marginTop: 18 }}>Esplora</Section>
           <Item href="/storico" title="Storico" sub="Giornate passate" pathname={pathname} onClose={props.onClose} icon={<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>} />
           <Item href="/statistiche" title="Statistiche" sub="Giocatori" pathname={pathname} onClose={props.onClose} icon={<><path d="M4 20V11M9.5 20V5M15 20v-8M20.5 20V8" /><path d="M3 20h18" /></>} />
@@ -134,6 +131,10 @@ export default function SideDrawer(props: Props) {
             <svg viewBox="0 0 24 24" style={s.exitIco}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
             Cambia lega
           </button>
+          <Link href="/cancellazione-account" onClick={props.onClose} style={s.dangerLink}>
+            <svg viewBox="0 0 24 24" style={s.dangerIco}><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h6M8 16h4" /></svg>
+            Cancellazione account
+          </Link>
         </footer>
       </aside>
     </>
@@ -195,5 +196,7 @@ const s: Record<string, React.CSSProperties> = {
   themeBtnOnDark: { background: "rgba(34,226,111,0.13)", color: "#22e26f", boxShadow: "0 0 18px rgba(34,226,111,.22)" },
   exit: { width: "100%", border: "1px solid var(--drawer-border)", background: "var(--drawer-card)", borderRadius: 14, padding: 11, fontWeight: 800, fontSize: 13, color: "var(--drawer-text)", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer", fontFamily: "inherit" },
   exitIco: { width: 17, height: 17, fill: "none", stroke: "var(--drawer-muted)", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+  dangerLink: { width: "100%", border: "1px solid #fecaca", background: "var(--drawer-card)", borderRadius: 14, padding: 10, color: "#b91c1c", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 12, fontWeight: 900, textDecoration: "none" },
+  dangerIco: { width: 16, height: 16, fill: "none", stroke: "#c2410c", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
   empty: { color: "var(--drawer-muted)", fontSize: 13, fontWeight: 700, padding: 8 },
 };

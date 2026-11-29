@@ -6,6 +6,7 @@ import AppBar from "../../components/AppBar";
 import BottomNav from "../../components/BottomNav";
 import LoadingScreen from "../../components/LoadingScreen";
 import CompetitionBadge from "../../components/CompetitionBadge";
+import DotAreaChart from "../../components/DotAreaChart";
 import { useRequireApp } from "../../hooks/useRequireApp";
 import { supabase } from "../../../lib/supabaseClient";
 import { rpcJson, fmt, signedFmt } from "../../../lib/rpc";
@@ -213,6 +214,35 @@ function buildBreakdown(data: NonNullable<PlayerDetail>, h: PlayerHistory): Brea
   return lines;
 }
 
+function chartLabel(label: string) {
+  const labels: Record<string, string> = {
+    "Gol segnati": "Gol",
+    "Passaggi riusciti": "Passaggi",
+    "Precisione passaggi": "Precisione",
+    "Rigori sbagliati": "Rigori sb.",
+    "Rigori parati": "Rigori par.",
+    "Porta inviolata": "Porta inviolata",
+    "Gol subiti": "Gol subiti",
+    "Bonus avanzati": "Bonus",
+  };
+  return labels[label] ?? label;
+}
+
+function buildContributionChart(h: PlayerHistory, breakdown: BreakdownLine[]) {
+  const points = breakdown.map((line) => ({ label: chartLabel(line.label), value: line.points }));
+  let goalIndex = breakdown.findIndex((line) => line.label === "Gol segnati");
+  const goalPoints = round2(num(h.goals) * 3);
+
+  if (goalIndex < 0) {
+    points.unshift({ label: "Gol", value: goalPoints });
+    goalIndex = 0;
+  } else {
+    points[goalIndex] = { label: "Gol", value: goalPoints };
+  }
+
+  return { points, goalIndex, goalPoints };
+}
+
 async function withCatalogImage(playerId: string, data: PlayerDetail) {
   if (!data || data.image_url) return data;
 
@@ -324,6 +354,7 @@ export default function Giocatore() {
                   const points = Number(h.points);
                   const open = openMatchday === h.matchday_number;
                   const breakdown = buildBreakdown(data, h);
+                  const contributionChart = buildContributionChart(h, breakdown);
                   const debugTotal = round2(breakdown.reduce((sum, line) => sum + line.points, 0));
                   const delta = round2(points - debugTotal);
 
@@ -349,6 +380,19 @@ export default function Giocatore() {
                           <div style={s.breakdownHead}>
                             <span>Dettaglio punteggio</span>
                             <b>{signedFmt2(points)}</b>
+                          </div>
+
+                          <div style={s.chartBlock}>
+                            <div style={s.chartHead}>
+                              <span>Contributi al punteggio</span>
+                              <span style={s.goalTag}>Gol {signedFmt2(contributionChart.goalPoints)} pt</span>
+                            </div>
+                            <DotAreaChart
+                              points={contributionChart.points}
+                              accentIndex={contributionChart.goalIndex}
+                              ariaLabel={`Contributi al punteggio della giornata ${h.matchday_number}`}
+                              height={148}
+                            />
                           </div>
 
                           {breakdown.map((line) => (
@@ -435,6 +479,9 @@ const s: Record<string, React.CSSProperties> = {
   chevron: { color: "#94a3b8", fontSize: 14, fontWeight: 1000, lineHeight: 1 },
   breakdown: { border: "1px solid #e5e7eb", borderRadius: 14, background: "linear-gradient(180deg,#ffffff,#fbfdfb)", padding: 10, display: "grid", gap: 7, boxShadow: "0 8px 18px rgba(15,23,42,.045)" },
   breakdownHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: "#0f172a", fontSize: 12.5, fontWeight: 1000, padding: "0 2px 4px", borderBottom: "1px solid #eef2f7" },
+  chartBlock: { borderBottom: "1px solid #eef2f7", padding: "2px 0 5px" },
+  chartHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, color: "#64748b", fontSize: 11, fontWeight: 900, padding: "0 2px 4px" },
+  goalTag: { flexShrink: 0, borderRadius: 999, background: "#fff1e2", color: "#bd5c0a", padding: "4px 8px", fontSize: 10, fontWeight: 1000 },
   breakdownRow: { display: "grid", gridTemplateColumns: "1fr 54px 56px", alignItems: "center", gap: 8, padding: "7px 2px", borderBottom: "1px solid #f1f5f9" },
   breakdownLabel: { display: "block", color: "#0f172a", fontSize: 12.5, fontWeight: 1000, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   breakdownFormula: { display: "block", color: "#64748b", fontSize: 11, fontWeight: 800, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AppBar from "../components/AppBar";
 import BottomNav from "../components/BottomNav";
 import LoadingScreen from "../components/LoadingScreen";
+import DotAreaChart from "../components/DotAreaChart";
 import { useRequireApp } from "../hooks/useRequireApp";
 import { rpcJson, fmt, signedFmt } from "../../lib/rpc";
 
@@ -733,28 +734,12 @@ function StatsNotice({ message, onRetry }: { message: string; onRetry?: () => vo
 }
 
 function MiniTrend({ points }: { points: PlayerHistoryPoint[] }) {
-  const max = Math.max(1, ...points.map((point) => Math.abs(Number(point.points) || 0)));
-
   return (
-    <div style={s.trendWrap} aria-label="Andamento punteggi giornalieri">
-      {points.map((point) => {
-        const value = Number(point.points) || 0;
-        const height = Math.max(14, Math.min(58, (Math.abs(value) / max) * 58));
-        return (
-          <span key={point.matchday_number} style={s.trendItem}>
-            <span
-              style={{
-                ...s.trendBar,
-                height,
-                background: value < 0 ? "linear-gradient(180deg,#f97316,#dc2626)" : "linear-gradient(180deg,#16a34a,#e07b1a)",
-              }}
-            />
-            <small style={s.trendLabel}>G{point.matchday_number}</small>
-          </span>
-        );
-      })}
-      {points.length === 0 && <span style={s.trendEmpty}>Andamento disponibile dopo le prime statistiche.</span>}
-    </div>
+    <DotAreaChart
+      points={points.map((point) => ({ label: `G${point.matchday_number}`, value: Number(point.points) || 0 }))}
+      accentIndex={points.length - 1}
+      ariaLabel="Andamento del punteggio per giornata"
+    />
   );
 }
 
