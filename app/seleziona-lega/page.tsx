@@ -226,7 +226,7 @@ export default function SelezionaLega() {
 
 const s: Record<string, React.CSSProperties> = {
   page: {
-    minHeight: "100dvh", maxWidth: 600, margin: "0 auto", padding: "14px 16px 28px",
+    maxWidth: 600, margin: "0 auto", padding: "14px 16px 28px",
     color: "var(--fc-text, var(--text, #0f172a))",
     background: "var(--fc-page-bg, var(--bg, #f4f7f4))",
   },
@@ -256,7 +256,7 @@ const s: Record<string, React.CSSProperties> = {
   competitionStat: { display: "grid", justifyItems: "end", gap: 2, color: "var(--fc-primary-dark, #15803d)", fontVariantNumeric: "tabular-nums" },
   competitionStatSmall: { color: "var(--fc-muted, #64748b)", fontSize: 9, fontWeight: 800 },
   enterButton: { width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, border: 0, borderRadius: 10, background: "var(--fc-primary-dark, #15803d)", color: "#fff", padding: "10px 12px", marginTop: 9, fontSize: 12, fontWeight: 900, fontFamily: "inherit", cursor: "pointer" },
-  create: { border: "1px solid color-mix(in srgb, var(--fc-accent, var(--brand-orange, #e07b1a)) 40%, var(--fc-border, #e5e7eb))", background: "color-mix(in srgb, var(--fc-accent, var(--brand-orange, #e07b1a)) 7%, var(--fc-card-bg, #fff))", boxShadow: "none", marginBottom: 25 },
+  create: { width: "100%", display: "grid", gridTemplateColumns: "46px minmax(0, 1fr) 24px", gap: 12, alignItems: "center", background: "color-mix(in srgb, var(--fc-accent, var(--brand-orange, #e07b1a)) 7%, var(--fc-card-bg, #fff))", color: "inherit", border: "1px solid color-mix(in srgb, var(--fc-accent, var(--brand-orange, #e07b1a)) 40%, var(--fc-border, #e5e7eb))", borderRadius: 16, padding: "12px 13px", textAlign: "left", cursor: "pointer", fontFamily: "inherit", boxShadow: "none", marginBottom: 25 },
   plus: { width: 42, height: 42, borderRadius: 10, background: "color-mix(in srgb, var(--fc-accent, var(--brand-orange, #e07b1a)) 13%, transparent)", color: "var(--fc-accent, var(--brand-orange, #e07b1a))", display: "grid", placeItems: "center", fontSize: 24, lineHeight: 1 },
   ctitle: { fontSize: 13.5, fontWeight: 900, color: "var(--fc-text, var(--text, #0f172a))" },
   csub: { fontSize: 11.5, color: "var(--fc-muted, var(--muted, #64748b))", fontWeight: 700, marginTop: 3 },
