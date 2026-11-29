@@ -212,10 +212,6 @@ textarea:focus-visible {
   border-radius: 999px;
 }
 
-.fc-bottom-spacer {
-  height: calc(var(--nav-h) + var(--nav-safe-bottom));
-}
-
 .fc-bottom-nav {
   position: fixed;
   left: 0;
