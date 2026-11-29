@@ -35,15 +35,9 @@
   --nav-h: 72px;
   --appbar-h: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --nav-safe-bottom: 0px;
+  --nav-safe-bottom: var(--safe-bottom);
   --safe-top: env(safe-area-inset-top, 0px);
   --appbar-safe-top: var(--safe-top);
-}
-
-@media (display-mode: standalone) {
-  :root {
-    --nav-safe-bottom: var(--safe-bottom);
-  }
 }
 
 @media (max-width: 560px) and (pointer: coarse) {

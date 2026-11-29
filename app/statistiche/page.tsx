@@ -400,7 +400,12 @@ export default function Statistiche() {
                   key={md.matchday_number}
                   type="button"
                   className={`fc-stats-day${selectedMatchday === md.matchday_number ? " is-active" : ""}`}
-                  style={{ ...s.dayBtn, ...(selectedMatchday === md.matchday_number ? s.dayBtnActive : {}) }}
+                  aria-label={`Giornata ${md.matchday_number}, ${md.status === "scheduled" ? "non ancora aperta" : "già aperta"}`}
+                  style={{
+                    ...s.dayBtn,
+                    ...(md.status === "scheduled" ? s.dayBtnUnplayed : s.dayBtnPlayed),
+                    ...(selectedMatchday === md.matchday_number ? s.dayBtnActive : {}),
+                  }}
                   onClick={() => {
                     setSelectedMatchday(md.matchday_number);
                     setShowAll(false);
@@ -886,6 +891,8 @@ const s: Record<string, React.CSSProperties> = {
   scopeControls: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, background: "white", border: "1px solid #e5e7eb", borderRadius: 14, padding: 8, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
   dayFilters: { display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none" },
   dayBtn: { flex: "0 0 auto", display: "inline-grid", gridTemplateColumns: "auto auto", alignItems: "center", gap: 4, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 999, padding: "7px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
+  dayBtnPlayed: { background: "#ffffff", color: "#475569", borderColor: "#dbe5df" },
+  dayBtnUnplayed: { background: "#eef1ef", color: "#9aa5a0", borderColor: "#e1e7e3" },
   dayBtnStatus: { fontSize: 9, fontWeight: 850, opacity: .78 },
   dayBtnActive: { background: "#0f172a", color: "white", borderColor: "#0f172a" },
   sortBtn: { border: "1px solid rgba(224,123,26,.30)", background: "#fff7ed", color: "#c45f0a", borderRadius: 999, padding: "8px 10px", fontSize: 11.5, fontWeight: 1000, fontFamily: "inherit", cursor: "pointer", whiteSpace: "nowrap" },
