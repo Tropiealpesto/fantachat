@@ -34,10 +34,16 @@
 
   --nav-h: 72px;
   --appbar-h: 64px;
-  --safe-bottom: 0px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --nav-safe-bottom: 0px;
   --safe-top: env(safe-area-inset-top, 0px);
   --appbar-safe-top: var(--safe-top);
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --nav-safe-bottom: var(--safe-bottom);
+  }
 }
 
 @media (max-width: 560px) and (pointer: coarse) {
@@ -210,15 +216,15 @@ textarea:focus-visible {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-  height: var(--nav-h);
+  bottom: 0;
+  height: calc(var(--nav-h) + var(--nav-safe-bottom));
   z-index: 100;
   max-width: none;
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: stretch;
-  padding: 0 10px;
+  padding: 6px 10px calc(6px + var(--nav-safe-bottom));
   border-top: 0;
   border-radius: 0;
   background: #ffffff;
