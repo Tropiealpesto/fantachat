@@ -146,7 +146,7 @@ textarea:focus-visible {
   width: 38px;
   height: 38px;
   border: 0;
-  background: transparent;
+  background: #ffffff;
   color: #111827;
   border-radius: 12px;
   cursor: pointer;
@@ -701,7 +701,7 @@ html[data-ui-theme="dark"] .appbar-right button {
 }
 
 html[data-ui-theme="dark"] .fc-bottom-nav {
-  background: transparent !important;
+  background: #00030a !important;
   border-top: 0 !important;
   box-shadow: none !important;
 }
@@ -806,7 +806,7 @@ html[data-ui-theme="dark"] .appbar {
 }
 
 html[data-ui-theme="dark"] .fc-bottom-nav {
-  background: transparent !important;
+  background: #00030a !important;
   border-top: 0 !important;
 }
 
