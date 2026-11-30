@@ -160,7 +160,7 @@ function AdminLink({ href, label, icon, onClose }: { href: string; label: string
 const s: Record<string, React.CSSProperties> = {
   overlay: { position: "fixed", inset: 0, background: "rgba(13,24,18,.42)", zIndex: 200, transition: "opacity .2s", backdropFilter: "blur(3px)" },
   drawer: { position: "fixed", top: 0, left: 0, bottom: 0, width: 326, maxWidth: "90vw", background: "var(--drawer-bg)", zIndex: 201, display: "flex", flexDirection: "column", transition: "transform .25s ease", boxShadow: "18px 0 46px rgba(13,24,18,.22)" },
-  header: { position: "relative", padding: "calc(var(--appbar-safe-top) + 20px) 20px 18px", background: "var(--drawer-header)", color: "white", boxShadow: "inset 0 -1px 0 rgba(255,255,255,.16)" },
+  header: { position: "relative", padding: "calc(var(--appbar-safe-top) + 20px) 20px 18px", background: "var(--drawer-header)", color: "white" },
   logoWrap: { display: "flex", alignItems: "center", gap: 10 },
   mark: { width: 36, height: 36, borderRadius: 12, display: "grid", placeItems: "center", background: "rgba(255,255,255,.94)", border: "1px solid rgba(255,255,255,.44)", boxShadow: "0 8px 18px rgba(0,0,0,.12)" },
   logo: { fontSize: 23, fontWeight: 1000, letterSpacing: 0 },
