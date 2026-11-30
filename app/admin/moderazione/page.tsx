@@ -98,7 +98,7 @@ export default function ModerationPage() {
 }
 
 const s: Record<string, React.CSSProperties> = {
-  container: { width: "100%", maxWidth: 620, margin: "0 auto", padding: "12px 14px calc(72px + env(safe-area-inset-bottom, 0px) + 18px)", display: "grid", gap: 10, boxSizing: "border-box" },
+  container: { width: "100%", maxWidth: 620, margin: "0 auto", padding: "12px 14px 90px", display: "grid", gap: 10, boxSizing: "border-box" },
   hero: { background: "white", border: "1px solid rgba(226,232,240,.92)", borderRadius: 12, padding: 14, boxShadow: "0 3px 12px rgba(15,23,42,.035)" },
   title: { margin: "12px 0 3px", color: "#0f172a", fontSize: 22, lineHeight: 1.05, fontWeight: 900 },
   subtitle: { margin: 0, color: "#64748b", fontSize: 12.5, lineHeight: 1.35, fontWeight: 750 },

@@ -1309,7 +1309,7 @@ const s: Record<string, React.CSSProperties> = {
   container: {
     maxWidth: 520,
     margin: "0 auto",
-    padding: "12px 14px calc(72px + env(safe-area-inset-bottom, 0px) + 14px)",
+    padding: "12px 14px 86px",
     display: "grid",
     gap: 10,
     background: "#f4f7f4",

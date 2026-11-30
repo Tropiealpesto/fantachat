@@ -76,7 +76,7 @@ const s: Record<string, React.CSSProperties> = {
     width: "100%",
     maxWidth: 520,
     margin: "0 auto",
-    padding: "12px 14px calc(72px + env(safe-area-inset-bottom, 0px) + 18px)",
+    padding: "12px 14px 90px",
     display: "grid",
     gap: 10,
     boxSizing: "border-box",

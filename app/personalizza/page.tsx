@@ -158,7 +158,7 @@ export default function Personalizza() {
 }
 
 const s: Record<string, React.CSSProperties> = {
-  container: { maxWidth: 520, margin: "0 auto", padding: "16px 14px calc(70px + env(safe-area-inset-bottom, 0px) + 20px)" },
+  container: { maxWidth: 520, margin: "0 auto", padding: "16px 14px 90px" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 22, padding: 20, boxShadow: "0 10px 28px rgba(15,23,42,.08)" },
   title: { fontSize: 22, fontWeight: 1000, color: "#0f172a", margin: 0, textAlign: "center" },
   desc: { fontSize: 13, color: "#64748b", fontWeight: 600, textAlign: "center", margin: "6px 0 18px" },

@@ -873,7 +873,7 @@ function CompareMetric({ label, a, b, signed }: { label: string; a: number; b: n
 }
 
 const s: Record<string, React.CSSProperties> = {
-  container: { maxWidth: 520, margin: "0 auto", padding: "12px 14px calc(86px + env(safe-area-inset-bottom, 0px))", display: "grid", gap: 10 },
+  container: { maxWidth: 520, margin: "0 auto", padding: "12px 14px 86px", display: "grid", gap: 10 },
   hero: { position: "relative", overflow: "hidden", background: "radial-gradient(circle at 88% 4%,rgba(224,123,26,.95),transparent 30%), linear-gradient(140deg,#064c2a 0%,#07853f 70%,#15a85d 100%)", border: 0, borderRadius: 20, padding: 15, boxShadow: "0 16px 30px rgba(7,133,63,.22)", color: "white" },
   heroTop: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 },
   heroBadge: { display: "inline-flex", alignItems: "center", gap: 7, maxWidth: "60%", borderRadius: 999, padding: "6px 10px", background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.92)", fontSize: 11.5, fontWeight: 950, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
@@ -999,7 +999,7 @@ const s: Record<string, React.CSSProperties> = {
   empty: { border: "1px dashed #cbd5e1", borderRadius: 13, padding: 14, color: "#64748b", fontSize: 13, fontWeight: 850, textAlign: "center" },
   sheetLayer: { position: "fixed", inset: 0, zIndex: 160, display: "grid", alignItems: "end", justifyItems: "center", pointerEvents: "none" },
   sheetBackdrop: { position: "absolute", inset: 0, border: 0, background: "rgba(13,24,18,.28)", pointerEvents: "auto" },
-  sheet: { position: "relative", zIndex: 2, width: "100%", maxWidth: 520, height: "64vh", background: "white", borderRadius: "18px 18px 0 0", padding: "10px 12px calc(14px + env(safe-area-inset-bottom, 0px))", boxShadow: "0 -16px 34px rgba(15,23,42,.18)", display: "grid", gridTemplateRows: "auto auto auto 1fr", gap: 10, pointerEvents: "auto" },
+  sheet: { position: "relative", zIndex: 2, width: "100%", maxWidth: 520, height: "64vh", background: "white", borderRadius: "18px 18px 0 0", padding: "10px 12px 14px", boxShadow: "0 -16px 34px rgba(15,23,42,.18)", display: "grid", gridTemplateRows: "auto auto auto 1fr", gap: 10, pointerEvents: "auto" },
   sheetHandle: { width: 40, height: 4, borderRadius: 999, background: "#cbd5e1", justifySelf: "center" },
   sheetHead: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 },
   sheetTitle: { margin: 0, color: "#0f172a", fontSize: 18, fontWeight: 1000, letterSpacing: "-0.02em" },
