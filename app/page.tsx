@@ -337,9 +337,8 @@ function matchdayStatusLabel(status?: string | null, hasLineup = false, slotOpen
       return "Giornata in corso";
     case "completed":
     case "closed":
-      return "Risultati disponibili";
     case "locked":
-      return "In attesa di apertura";
+      return "Risultati disponibili";
     default:
       return status ? status.replaceAll("_", " ") : "Stato non disponibile";
   }
@@ -354,6 +353,7 @@ function matchdayActionLabel(status?: string | null, hasLineup = false, slotOpen
       return "Segui il live";
     case "completed":
     case "closed":
+    case "locked":
       return "Vedi risultato";
     default:
       return hasLineup ? "Vedi formazione" : "Apri formazione";
@@ -367,6 +367,7 @@ function matchdayActionPath(status?: string | null) {
       return "/live";
     case "completed":
     case "closed":
+    case "locked":
       return "/storico";
     default:
       return "/rosa";

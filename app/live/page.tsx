@@ -97,6 +97,19 @@ function formatUpdatedAt(value: Date | null) {
   }).format(value)}`;
 }
 
+function matchdayStatusLabel(status?: string | null) {
+  switch ((status ?? "").toLowerCase()) {
+    case "open":
+      return "in corso";
+    case "completed":
+    case "locked":
+    case "closed":
+      return "risultati definitivi";
+    default:
+      return "da giocare";
+  }
+}
+
 function playerKey(role: string, name?: string | null, team?: string | null) {
   return `${role}|${(name ?? "").trim().toLowerCase()}|${(team ?? "").trim().toLowerCase()}`;
 }
@@ -230,17 +243,27 @@ export default function LivePage() {
     if (!app.ready || !app.activeLeagueCompetitionId) return;
 
     let off = false;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const stopPollingWhenClosed = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
 
     async function load() {
+      let nextData: LiveData = empty;
+
       try {
-        const r = await rpcJson<LiveData>(
+        nextData = await rpcJson<LiveData>(
           "get_live_data",
           { p_league_competition_id: app.activeLeagueCompetitionId },
           empty
         );
 
         if (!off) {
-          setData(r ?? empty);
+          setData(nextData ?? empty);
           setErr(null);
           setLastUpdatedAt(new Date());
         }
@@ -249,15 +272,21 @@ export default function LivePage() {
       } finally {
         if (!off) setLoading(false);
       }
+
+      if (off) return;
+
+      if (nextData?.matchday?.status === "open") {
+        if (!timer) timer = setInterval(load, 15000);
+      } else {
+        stopPollingWhenClosed();
+      }
     }
 
     load();
 
-    const t = setInterval(load, 15000);
-
     return () => {
       off = true;
-      clearInterval(t);
+      stopPollingWhenClosed();
     };
   }, [app.ready, app.activeLeagueCompetitionId]);
 
@@ -304,6 +333,8 @@ export default function LivePage() {
 
   const accent = app.competitionTheme.primary;
   const secondary = "#e07b1a";
+  const isLive = data.matchday?.status === "open";
+  const liveTone = isLive ? secondary : accent;
 
   return (
     <>
@@ -321,9 +352,9 @@ export default function LivePage() {
               type={app.competitionType}
             />
 
-            <span style={{ ...s.livePill, color: secondary }}>
-              <span style={{ ...s.liveDot, background: secondary }} />
-              LIVE
+            <span style={{ ...s.livePill, color: liveTone }}>
+              <span style={{ ...s.liveDot, background: liveTone }} />
+              {data.matchday ? (isLive ? "LIVE" : "CHIUSA") : "—"}
             </span>
           </div>
 
@@ -331,17 +362,13 @@ export default function LivePage() {
 
           <p style={s.sub}>
             {data.matchday
-              ? `Giornata ${data.matchday.number} · ${
-                  data.matchday.status === "open"
-                    ? "in corso"
-                    : data.matchday.status
-                }`
+              ? `Giornata ${data.matchday.number} · ${matchdayStatusLabel(data.matchday.status)}`
               : "Nessuna giornata attiva"}
           </p>
 
           <div style={s.updatedAt} aria-live="polite">
             <span style={s.updatedDot} />
-            {formatUpdatedAt(lastUpdatedAt)} · aggiornamento automatico
+            {formatUpdatedAt(lastUpdatedAt)} · {isLive ? "aggiornamento automatico" : "dati finali"}
           </div>
 
         </section>

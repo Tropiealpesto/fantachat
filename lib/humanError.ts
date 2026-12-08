@@ -56,6 +56,11 @@ export function humanError(error: unknown, fallback = FALLBACK) {
     return "Questa azione è riservata all'admin della lega.";
   }
 
+  const previousMatchday = message.match(/(?:chiudere|creare e chiudere) la giornata\s+(\d+)/i);
+  if (previousMatchday && lower.includes("prima")) {
+    return `Devi prima creare e chiudere la giornata ${previousMatchday[1]} prima di aprire quella successiva.`;
+  }
+
   if (lower.includes("violates row-level security") || lower.includes("row-level security")) {
     return "Non hai accesso a questi dati.";
   }

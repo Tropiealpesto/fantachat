@@ -73,10 +73,10 @@ function playerSub(r: Row) {
 }
 
 function matchdayStatusLabel(status: string | null | undefined) {
-  if (status === "scheduled") return "non aperta";
+  if (status === "scheduled") return "da giocare";
   if (status === "open") return "in corso";
   if (status === "completed" || status === "locked" || status === "closed") return "giocata";
-  return "non aperta";
+  return "da giocare";
 }
 
 function metricValue(r: Row, key: MetricKey) {
@@ -383,7 +383,7 @@ export default function Statistiche() {
               <button
                 type="button"
                 className={`fc-stats-day${selectedMatchday == null ? " is-active" : ""}`}
-                style={{ ...s.dayBtn, ...(selectedMatchday == null ? s.dayBtnActive : {}) }}
+                style={{ ...s.dayBtn, ...(selectedMatchday == null ? s.dayBtnTotalActive : {}) }}
                 onClick={() => {
                   setSelectedMatchday(null);
                   setMatchdayError(null);
@@ -402,7 +402,7 @@ export default function Statistiche() {
                   aria-label={`Giornata ${md.matchday_number}, ${matchdayStatusLabel(md.status)}`}
                   style={{
                     ...s.dayBtn,
-                    ...(md.status === "scheduled" ? s.dayBtnUnplayed : s.dayBtnPlayed),
+                    ...(md.status === "open" ? s.dayBtnLive : md.status === "scheduled" ? s.dayBtnFuture : s.dayBtnPlayed),
                     ...(selectedMatchday === md.matchday_number ? s.dayBtnActive : {}),
                   }}
                   onClick={() => {
@@ -410,8 +410,7 @@ export default function Statistiche() {
                     setShowAll(false);
                   }}
                 >
-                  <span>G{md.matchday_number}</span>
-                  <small style={s.dayBtnStatus}>{matchdayStatusLabel(md.status)}</small>
+                  G{md.matchday_number}
                 </button>
               ))}
             </div>
@@ -425,16 +424,6 @@ export default function Statistiche() {
               {sortDir === "desc" ? "Dal più alto" : "Dal più basso"}
             </button>
 
-            <div style={s.dayLegend} aria-label="Legenda stato giornate">
-              <span style={s.dayLegendItem}>
-                <i style={{ ...s.dayLegendSwatch, ...s.dayLegendPlayed }} />
-                Aperta o giocata
-              </span>
-              <span style={s.dayLegendItem}>
-                <i style={{ ...s.dayLegendSwatch, ...s.dayLegendUnplayed }} />
-                Non ancora aperta
-              </span>
-            </div>
           </section>
         )}
 
@@ -900,16 +889,12 @@ const s: Record<string, React.CSSProperties> = {
   tabActive: { background: "#0f172a", color: "white" },
   scopeControls: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, background: "white", border: "1px solid #e5e7eb", borderRadius: 14, padding: 8, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
   dayFilters: { display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", minWidth: 0 },
-  dayBtn: { flex: "0 0 auto", display: "inline-grid", gridTemplateColumns: "auto auto", alignItems: "center", gap: 4, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 999, padding: "7px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
-  dayBtnPlayed: { background: "#ffffff", color: "#166534", borderColor: "#86efac", boxShadow: "inset 0 0 0 1px rgba(21,128,61,.06)" },
-  dayBtnUnplayed: { background: "#e5e7eb", color: "#64748b", borderColor: "#cbd5e1" },
-  dayBtnStatus: { fontSize: 9, fontWeight: 850, opacity: .78 },
-  dayBtnActive: { background: "#0f172a", color: "white", borderColor: "#0f172a" },
-  dayLegend: { gridColumn: "1 / -1", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "1px 2px 0", color: "#64748b", fontSize: 10.5, fontWeight: 850 },
-  dayLegendItem: { display: "inline-flex", alignItems: "center", gap: 5 },
-  dayLegendSwatch: { width: 10, height: 10, display: "inline-block", borderRadius: 999, border: "1px solid transparent" },
-  dayLegendPlayed: { background: "#ffffff", borderColor: "#86efac" },
-  dayLegendUnplayed: { background: "#e5e7eb", borderColor: "#cbd5e1" },
+  dayBtn: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", minWidth: 48, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 12, padding: "8px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
+  dayBtnPlayed: { background: "#ecfdf3", color: "#15803d", borderColor: "#86efac" },
+  dayBtnLive: { background: "#fff7ed", color: "#c2410c", borderColor: "#fdba74" },
+  dayBtnFuture: { background: "#e5e7eb", color: "#64748b", borderColor: "#cbd5e1" },
+  dayBtnActive: { boxShadow: "0 0 0 2px rgba(15,23,42,.16)", transform: "translateY(-1px)" },
+  dayBtnTotalActive: { background: "#0f172a", color: "white", borderColor: "#0f172a", boxShadow: "0 0 0 2px rgba(15,23,42,.16)" },
   sortBtn: { border: "1px solid rgba(224,123,26,.30)", background: "#fff7ed", color: "#c45f0a", borderRadius: 999, padding: "8px 10px", fontSize: 11.5, fontWeight: 1000, fontFamily: "inherit", cursor: "pointer", whiteSpace: "nowrap" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 18, padding: 14, boxShadow: "0 8px 22px rgba(15,23,42,.055)" },
   sectionHead: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 },
