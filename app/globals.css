@@ -234,8 +234,9 @@ textarea:focus-visible {
   left: 0;
   right: 0;
   top: 100%;
-  height: max(env(safe-area-inset-bottom, 0px), 40px);
-  background: inherit;
+  height: 40px;
+  background: #ffffff;
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -719,6 +720,10 @@ html[data-ui-theme="dark"] .fc-bottom-nav {
   background: #00030a !important;
   border-top: 0 !important;
   box-shadow: none !important;
+}
+
+html[data-ui-theme="dark"] .fc-bottom-nav::after {
+  background: #00030a !important;
 }
 
 html[data-ui-theme="dark"] .fc-bottom-tab {

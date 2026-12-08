@@ -79,6 +79,12 @@ function matchdayStatusLabel(status: string | null | undefined) {
   return "da giocare";
 }
 
+function matchdayStatusTone(status: string | null | undefined) {
+  if (status === "open") return "live";
+  if (status === "completed" || status === "locked" || status === "closed") return "played";
+  return "future";
+}
+
 function metricValue(r: Row, key: MetricKey) {
   if (key === "avg") return Number(r.avg_points) || 0;
   if (key === "total") return Number(r.total_points) || 0;
@@ -402,7 +408,7 @@ export default function Statistiche() {
                   aria-label={`Giornata ${md.matchday_number}, ${matchdayStatusLabel(md.status)}`}
                   style={{
                     ...s.dayBtn,
-                    ...(md.status === "open" ? s.dayBtnLive : md.status === "scheduled" ? s.dayBtnFuture : s.dayBtnPlayed),
+                    ...(matchdayStatusTone(md.status) === "live" ? s.dayBtnLive : matchdayStatusTone(md.status) === "played" ? s.dayBtnPlayed : s.dayBtnFuture),
                     ...(selectedMatchday === md.matchday_number ? s.dayBtnActive : {}),
                   }}
                   onClick={() => {
