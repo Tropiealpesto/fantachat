@@ -34,8 +34,8 @@
 
   --nav-h: 72px;
   --appbar-h: 64px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --nav-safe-bottom: var(--safe-bottom);
+  --safe-bottom: 0px;
+  --nav-safe-bottom: 0px;
   --safe-top: env(safe-area-inset-top, 0px);
   --appbar-safe-top: var(--safe-top);
 }
@@ -225,19 +225,6 @@ textarea:focus-visible {
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-}
-
-/* Some iOS webviews expose a layout viewport shorter than the physical screen. */
-.fc-bottom-nav::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 40px;
-  background: #ffffff;
-  z-index: 1;
-  pointer-events: none;
 }
 
 .fc-bottom-tab {
@@ -776,10 +763,6 @@ html[data-ui-theme="dark"] .fc-bottom-nav {
   background: #00030a !important;
   border-top: 0 !important;
   box-shadow: none !important;
-}
-
-html[data-ui-theme="dark"] .fc-bottom-nav::after {
-  background: #00030a !important;
 }
 
 html[data-ui-theme="dark"] .fc-bottom-tab {
