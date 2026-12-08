@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { themeFromType } from "../../lib/competitionThemes";
 import LogoMark from "./LogoMark";
 import TeamBadge, { type BadgePattern } from "./TeamBadge";
@@ -24,6 +24,7 @@ export default function SideDrawer(props: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const dark = props.uiTheme === "dark";
+  const [profileOpen, setProfileOpen] = useState(false);
   useEffect(() => { document.body.style.overflow = props.isOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [props.isOpen]);
 
   return (
@@ -100,41 +101,61 @@ export default function SideDrawer(props: Props) {
         </div>
 
         <footer style={s.footer}>
-          <div style={s.legalBox} aria-label="Documenti legali">
-            <Link href="/privacy" onClick={props.onClose} style={s.legalLink}>Privacy</Link>
-            <Link href="/termini" onClick={props.onClose} style={s.legalLink}>Termini</Link>
-            <Link href="/cancellazione-account" onClick={props.onClose} style={s.legalLink}>Account</Link>
-          </div>
-          <div style={s.themeBox}>
-            <div>
-              <div style={s.themeTitle}>Tema</div>
-              <div style={s.themeSub}>{dark ? "Scuro fluo" : "Chiaro classico"}</div>
-            </div>
-            <div style={s.themeSwitch}>
-              <button
-                type="button"
-                onClick={() => props.onThemeChange("light")}
-                style={{ ...s.themeBtn, ...(props.uiTheme === "light" ? s.themeBtnOn : {}) }}
-              >
-                Chiaro
-              </button>
-              <button
-                type="button"
-                onClick={() => props.onThemeChange("dark")}
-                style={{ ...s.themeBtn, ...(props.uiTheme === "dark" ? s.themeBtnOnDark : {}) }}
-              >
-                Scuro
-              </button>
-            </div>
-          </div>
-          <button style={s.exit} onClick={() => { props.onClose(); router.push("/seleziona-lega"); }}>
-            <svg viewBox="0 0 24 24" style={s.exitIco}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
-            Cambia lega
+          <button
+            type="button"
+            onClick={() => setProfileOpen((open) => !open)}
+            aria-expanded={profileOpen}
+            style={s.profileToggle}
+          >
+            <span style={s.profileIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" style={s.profileIconSvg}><circle cx="12" cy="8" r="3" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+            </span>
+            <span style={s.profileCopy}>
+              <span style={s.profileTitle}>Profilo</span>
+              <span style={s.profileSub}>Account, privacy e impostazioni</span>
+            </span>
+            <svg viewBox="0 0 24 24" style={{ ...s.profileChevron, transform: profileOpen ? "rotate(180deg)" : "none" }} aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
-          <Link href="/cancellazione-account" onClick={props.onClose} style={s.dangerLink}>
-            <svg viewBox="0 0 24 24" style={s.dangerIco}><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h6M8 16h4" /></svg>
-            Cancellazione account
-          </Link>
+
+          {profileOpen && (
+            <div style={s.profilePanel}>
+              <div style={s.legalBox} aria-label="Documenti legali">
+                <Link href="/privacy" onClick={props.onClose} style={s.legalLink}>Privacy</Link>
+                <Link href="/termini" onClick={props.onClose} style={s.legalLink}>Termini</Link>
+                <Link href="/cancellazione-account" onClick={props.onClose} style={s.legalLink}>Account</Link>
+              </div>
+              <div style={s.themeBox}>
+                <div>
+                  <div style={s.themeTitle}>Tema</div>
+                  <div style={s.themeSub}>{dark ? "Scuro fluo" : "Chiaro classico"}</div>
+                </div>
+                <div style={s.themeSwitch}>
+                  <button
+                    type="button"
+                    onClick={() => props.onThemeChange("light")}
+                    style={{ ...s.themeBtn, ...(props.uiTheme === "light" ? s.themeBtnOn : {}) }}
+                  >
+                    Chiaro
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => props.onThemeChange("dark")}
+                    style={{ ...s.themeBtn, ...(props.uiTheme === "dark" ? s.themeBtnOnDark : {}) }}
+                  >
+                    Scuro
+                  </button>
+                </div>
+              </div>
+              <button style={s.exit} onClick={() => { props.onClose(); router.push("/seleziona-lega"); }}>
+                <svg viewBox="0 0 24 24" style={s.exitIco}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                Cambia lega
+              </button>
+              <Link href="/cancellazione-account" onClick={props.onClose} style={s.dangerLink}>
+                <svg viewBox="0 0 24 24" style={s.dangerIco}><path d="M5 4h14v16H5z" /><path d="M8 8h8M8 12h6M8 16h4" /></svg>
+                Cancellazione account
+              </Link>
+            </div>
+          )}
         </footer>
       </aside>
     </>
@@ -184,7 +205,15 @@ const s: Record<string, React.CSSProperties> = {
   adminbox: { background: "var(--drawer-warm)", border: "1px solid var(--brand-orange-border)", borderRadius: 16, padding: 8 },
   alink: { display: "flex", alignItems: "center", gap: 10, background: "var(--drawer-card)", border: "1px solid var(--drawer-border)", borderRadius: 12, padding: "9px 11px", marginBottom: 6, fontWeight: 800, fontSize: 12.5, color: "var(--drawer-text)", textDecoration: "none" },
   alinkIco: { width: 17, height: 17, fill: "none", stroke: "#b45309", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", flexShrink: 0 },
-  footer: { padding: "7px 12px 9px", borderTop: "1px solid var(--drawer-border)", background: "var(--drawer-bg)", display: "grid", gap: 5 },
+  footer: { padding: "8px 12px 10px", borderTop: "1px solid var(--drawer-border)", background: "var(--drawer-bg)", display: "grid", gap: 6 },
+  profileToggle: { width: "100%", display: "flex", alignItems: "center", gap: 9, border: "1px solid var(--drawer-border)", borderRadius: 14, padding: "9px 10px", background: "var(--drawer-card)", color: "var(--drawer-text)", fontFamily: "inherit", textAlign: "left", cursor: "pointer" },
+  profileIcon: { width: 30, height: 30, display: "grid", placeItems: "center", flexShrink: 0, borderRadius: 10, background: "var(--drawer-warm)", color: "#b45309" },
+  profileIconSvg: { width: 18, height: 18, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" },
+  profileCopy: { minWidth: 0, display: "grid", gap: 1, flex: 1 },
+  profileTitle: { fontSize: 13, fontWeight: 950, lineHeight: 1.1 },
+  profileSub: { color: "var(--drawer-muted)", fontSize: 10.5, fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
+  profileChevron: { width: 18, height: 18, flexShrink: 0, fill: "none", stroke: "var(--drawer-muted)", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", transition: "transform .18s ease" },
+  profilePanel: { display: "grid", gap: 6, padding: 8, border: "1px solid var(--drawer-border)", borderRadius: 14, background: "var(--drawer-card)" },
   legalBox: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 2 },
   legalLink: { border: 0, background: "transparent", borderRadius: 8, padding: "4px 2px", textAlign: "center", color: "var(--drawer-muted)", fontSize: 10, fontWeight: 900, textDecoration: "none" },
   themeBox: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, border: 0, background: "transparent", borderRadius: 10, padding: "5px 2px" },
