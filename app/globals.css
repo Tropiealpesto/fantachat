@@ -35,15 +35,9 @@
   --nav-h: 72px;
   --appbar-h: 64px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --nav-safe-bottom: 0px;
+  --nav-safe-bottom: var(--safe-bottom);
   --safe-top: env(safe-area-inset-top, 0px);
   --appbar-safe-top: var(--safe-top);
-}
-
-@media (display-mode: standalone) {
-  :root {
-    --nav-safe-bottom: var(--safe-bottom);
-  }
 }
 
 @media (max-width: 560px) and (pointer: coarse) {
@@ -231,6 +225,18 @@ textarea:focus-visible {
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* Some iOS webviews expose a layout viewport shorter than the physical screen. */
+.fc-bottom-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: max(env(safe-area-inset-bottom, 0px), 40px);
+  background: inherit;
+  pointer-events: none;
 }
 
 .fc-bottom-tab {

@@ -73,11 +73,10 @@ function playerSub(r: Row) {
 }
 
 function matchdayStatusLabel(status: string | null | undefined) {
-  if (status === "open") return "aperta";
-  if (status === "completed") return "conclusa";
-  if (status === "locked") return "bloccata";
-  if (status === "closed") return "chiusa";
-  return "disponibile";
+  if (status === "scheduled") return "non aperta";
+  if (status === "open") return "in corso";
+  if (status === "completed" || status === "locked" || status === "closed") return "giocata";
+  return "non aperta";
 }
 
 function metricValue(r: Row, key: MetricKey) {
@@ -400,7 +399,7 @@ export default function Statistiche() {
                   key={md.matchday_number}
                   type="button"
                   className={`fc-stats-day${selectedMatchday === md.matchday_number ? " is-active" : ""}`}
-                  aria-label={`Giornata ${md.matchday_number}, ${md.status === "scheduled" ? "non ancora aperta" : "già aperta"}`}
+                  aria-label={`Giornata ${md.matchday_number}, ${matchdayStatusLabel(md.status)}`}
                   style={{
                     ...s.dayBtn,
                     ...(md.status === "scheduled" ? s.dayBtnUnplayed : s.dayBtnPlayed),
@@ -425,6 +424,17 @@ export default function Statistiche() {
             >
               {sortDir === "desc" ? "Dal più alto" : "Dal più basso"}
             </button>
+
+            <div style={s.dayLegend} aria-label="Legenda stato giornate">
+              <span style={s.dayLegendItem}>
+                <i style={{ ...s.dayLegendSwatch, ...s.dayLegendPlayed }} />
+                Aperta o giocata
+              </span>
+              <span style={s.dayLegendItem}>
+                <i style={{ ...s.dayLegendSwatch, ...s.dayLegendUnplayed }} />
+                Non ancora aperta
+              </span>
+            </div>
           </section>
         )}
 
@@ -889,12 +899,17 @@ const s: Record<string, React.CSSProperties> = {
   tab: { border: 0, background: "transparent", borderRadius: 10, padding: "9px 5px", color: "#64748b", fontSize: 12, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
   tabActive: { background: "#0f172a", color: "white" },
   scopeControls: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, background: "white", border: "1px solid #e5e7eb", borderRadius: 14, padding: 8, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
-  dayFilters: { display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none" },
+  dayFilters: { display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", minWidth: 0 },
   dayBtn: { flex: "0 0 auto", display: "inline-grid", gridTemplateColumns: "auto auto", alignItems: "center", gap: 4, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 999, padding: "7px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
-  dayBtnPlayed: { background: "#ffffff", color: "#475569", borderColor: "#dbe5df" },
-  dayBtnUnplayed: { background: "#eef1ef", color: "#9aa5a0", borderColor: "#e1e7e3" },
+  dayBtnPlayed: { background: "#ffffff", color: "#166534", borderColor: "#86efac", boxShadow: "inset 0 0 0 1px rgba(21,128,61,.06)" },
+  dayBtnUnplayed: { background: "#e5e7eb", color: "#64748b", borderColor: "#cbd5e1" },
   dayBtnStatus: { fontSize: 9, fontWeight: 850, opacity: .78 },
   dayBtnActive: { background: "#0f172a", color: "white", borderColor: "#0f172a" },
+  dayLegend: { gridColumn: "1 / -1", display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "1px 2px 0", color: "#64748b", fontSize: 10.5, fontWeight: 850 },
+  dayLegendItem: { display: "inline-flex", alignItems: "center", gap: 5 },
+  dayLegendSwatch: { width: 10, height: 10, display: "inline-block", borderRadius: 999, border: "1px solid transparent" },
+  dayLegendPlayed: { background: "#ffffff", borderColor: "#86efac" },
+  dayLegendUnplayed: { background: "#e5e7eb", borderColor: "#cbd5e1" },
   sortBtn: { border: "1px solid rgba(224,123,26,.30)", background: "#fff7ed", color: "#c45f0a", borderRadius: 999, padding: "8px 10px", fontSize: 11.5, fontWeight: 1000, fontFamily: "inherit", cursor: "pointer", whiteSpace: "nowrap" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 18, padding: 14, boxShadow: "0 8px 22px rgba(15,23,42,.055)" },
   sectionHead: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 },
