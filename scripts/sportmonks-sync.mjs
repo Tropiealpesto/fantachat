@@ -311,7 +311,7 @@ function statValue(details, names, options = {}) {
   return numericStatValue(value);
 }
 
-function intStatValue(details, names, options = {}) {
+export function intStatValue(details, names, options = {}) {
   return Math.trunc(Math.max(0, statValue(details, names, options)));
 }
 
@@ -715,8 +715,8 @@ async function importStatsForFixture(competition, season, fixture) {
 
     const details = lineup.details ?? [];
     const conceded = teamScores.get(lineup.team_id)?.goalsAgainst ?? 0;
-    const yellow = intStatValue(details, STAT_TYPES.yellow) || eventCount(detail.events, lineup.player_id, STAT_TYPES.yellow);
-    const red = intStatValue(details, STAT_TYPES.red) || eventCount(detail.events, lineup.player_id, STAT_TYPES.red);
+    const yellow = intStatValue(details, STAT_TYPES.yellow, { exact: true }) || eventCount(detail.events, lineup.player_id, STAT_TYPES.yellow);
+    const red = intStatValue(details, STAT_TYPES.red, { exact: true }) || eventCount(detail.events, lineup.player_id, STAT_TYPES.red);
 
     await upsertByLookup(
       "player_stats",
@@ -739,10 +739,10 @@ async function importStatsForFixture(competition, season, fixture) {
         xa: statValue(details, STAT_TYPES.xa) || null,
         passes_completed: intStatValue(details, STAT_TYPES.passesCompleted, { exclude: ["percentage", "%"] }),
         pass_accuracy: statValue(details, STAT_TYPES.passAccuracy) || null,
-        tackles: intStatValue(details, STAT_TYPES.tackles),
-        interceptions: intStatValue(details, STAT_TYPES.interceptions),
+        tackles: intStatValue(details, STAT_TYPES.tackles, { exact: true }),
+        interceptions: intStatValue(details, STAT_TYPES.interceptions, { exact: true }),
         npxg: statValue(details, STAT_TYPES.npxg) || null,
-        saves: intStatValue(details, STAT_TYPES.saves),
+        saves: intStatValue(details, STAT_TYPES.saves, { exact: true }),
         save_pct: null,
         sportmonks_fixture_id: detail.id,
         source: "sportmonks",
