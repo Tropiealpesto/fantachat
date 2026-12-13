@@ -345,14 +345,14 @@ export default function LivePage() {
       />
 
       <main style={s.container}>
-        <section style={s.head}>
+        <section className="fc-live-head" style={s.head}>
           <div style={s.headTop}>
             <CompetitionBadge
               name={app.competitionName}
               type={app.competitionType}
             />
 
-            <span style={{ ...s.livePill, color: liveTone }}>
+            <span className="fc-live-pill" style={{ ...s.livePill, color: liveTone }}>
               <span style={{ ...s.liveDot, background: liveTone }} />
               {data.matchday ? (isLive ? "LIVE" : "CHIUSA") : "—"}
             </span>
@@ -384,6 +384,7 @@ export default function LivePage() {
             return (
               <article
                 key={r.user_id}
+                className={`fc-live-team-card${own ? " is-own" : ""}`}
                 data-tutorial-target={data.rows[0]?.user_id === r.user_id ? "live-row" : undefined}
                 style={{
                   ...s.teamCard,
@@ -445,7 +446,7 @@ export default function LivePage() {
                 </button>
 
                 {isOpen && (
-                  <div style={s.players}>
+                  <div className="fc-live-players" style={s.players}>
                     {r.players.length === 0 ? (
                       <div style={s.noLineup}>Nessuna formazione schierata.</div>
                     ) : (
@@ -467,6 +468,7 @@ export default function LivePage() {
                           key={`${p.name}-${i}`}
                           type="button"
                           disabled={!canOpenStats}
+                          className="fc-live-player-row"
                           onClick={() => {
                             if (canOpenStats) router.push(`/giocatore/${player.real_player_id}?from=live`);
                           }}
