@@ -349,24 +349,43 @@ function Selector(props: {
   selectedCompetition: Competition | null;
 }) {
   return (
-    <div style={s.card}>
-      <label style={s.label}>Competizione</label>
-      <select value={props.competitionId} onChange={(e) => props.setCompetitionId(e.target.value)} style={s.input}>
-        {props.competitions.map((c) => (
-          <option key={c.id} value={c.id}>{c.name}</option>
-        ))}
-      </select>
+    <section style={{ ...s.card, ...s.contextCard }} aria-label="Contesto operativo">
+      <div style={s.contextHeader}>
+        <div>
+          <span style={s.eyebrow}>Contesto operativo</span>
+          <h2 style={s.contextTitle}>{props.selectedCompetition?.name ?? "Nessuna competizione"}</h2>
+        </div>
+        <span style={s.contextBadge}>G{props.matchday}</span>
+      </div>
 
-      <label style={s.label}>Giornata</label>
-      <input
-        type="number"
-        min={1}
-        max={props.selectedCompetition?.default_total_matchdays ?? 99}
-        value={props.matchday}
-        onChange={(e) => props.setMatchday(Number(e.target.value) || 1)}
-        style={s.input}
-      />
-    </div>
+      <div style={s.selectorGrid}>
+        <label style={s.fieldGroup}>
+          <span style={s.label}>Competizione</span>
+          <select value={props.competitionId} onChange={(e) => props.setCompetitionId(e.target.value)} style={s.input}>
+            {props.competitions.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <label style={s.fieldGroup}>
+          <span style={s.label}>Numero giornata</span>
+          <input
+            type="number"
+            min={1}
+            max={props.selectedCompetition?.default_total_matchdays ?? 99}
+            value={props.matchday}
+            onChange={(e) => props.setMatchday(Number(e.target.value) || 1)}
+            style={s.input}
+            aria-describedby="superadmin-matchday-help"
+          />
+        </label>
+      </div>
+
+      <p id="superadmin-matchday-help" style={s.contextHelp}>
+        Tutte le operazioni sotto si applicano a <b>{props.selectedCompetition?.name ?? "questa competizione"}</b>, giornata <b>{props.matchday}</b>{props.selectedCompetition?.active_season_name ? ` della stagione ${props.selectedCompetition.active_season_name}` : ""}.
+      </p>
+    </section>
   );
 }
 
@@ -665,33 +684,42 @@ function GiornateTab(props: {
   }
 
   return (
-    <section style={s.card}>
-      <h2 style={s.cardTitle}>Gestione giornata</h2>
+    <section style={{ ...s.card, ...s.matchdayCard }}>
+      <div style={s.sectionHeadingRow}>
+        <div>
+          <span style={s.eyebrow}>Operazioni giornata</span>
+          <h2 style={s.cardTitle}>Giornata {props.matchday}</h2>
+        </div>
+        <span style={s.matchdayNumber}>G{props.matchday}</span>
+      </div>
       <p style={s.muted}>
         Apertura e chiusura sono globali per la competizione. Inserisci l'orario della prima partita: gli slot vengono generati a ritroso e terminano un'ora prima, mentre la formazione si puo salvare fino al calcio d'inizio.
       </p>
 
-      <div style={s.infoStrip}>
-        <span>{props.competition.name}</span>
-        <b>Giornata {props.matchday}</b>
+      <div style={s.operationContext}>
+        <span style={s.operationContextLabel}>Stai modificando</span>
+        <strong>{props.competition.name} · Giornata {props.matchday}</strong>
+        <small style={s.operationContextSmall}>{props.competition.active_season_name ? `Stagione ${props.competition.active_season_name}` : "Stagione attiva"}</small>
       </div>
 
-      <label style={s.label}>Orario prima partita</label>
-      <input
-        type="datetime-local"
-        value={startAt}
-        onChange={(e) => setStartAt(e.target.value)}
-        style={s.input}
-      />
+      <label style={s.fieldGroup}>
+        <span style={s.label}>Orario prima partita della G{props.matchday}</span>
+        <input
+          type="datetime-local"
+          value={startAt}
+          onChange={(e) => setStartAt(e.target.value)}
+          style={s.input}
+        />
+      </label>
 
-      <div style={s.actionsBetween}>
+      <div style={s.operationActions}>
         <button
           type="button"
           onClick={openMatchday}
           disabled={Boolean(busy)}
           style={s.saveBtn}
         >
-          {busy === "open" ? "Apertura..." : "Apri giornata e calcola slot"}
+          {busy === "open" ? `Apertura G${props.matchday}...` : `Apri G${props.matchday} e calcola slot`}
         </button>
         <button
           type="button"
@@ -699,9 +727,10 @@ function GiornateTab(props: {
           disabled={Boolean(busy)}
           style={s.dangerBtn}
         >
-          {busy === "close" ? "Chiusura..." : "Chiudi e ricalcola"}
+          {busy === "close" ? `Chiusura G${props.matchday}...` : `Chiudi G${props.matchday} e ricalcola`}
         </button>
       </div>
+      <p style={s.actionHelp}>Apri prepara la giornata e gli slot. Chiudi finalizza i dati e ricalcola i punteggi della stessa giornata.</p>
     </section>
   );
 }
@@ -1233,6 +1262,22 @@ const s: Record<string, React.CSSProperties> = {
   tabs: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 },
   tab: { padding: 11, borderRadius: 12, border: "1px solid #e5e7eb", fontWeight: 1000, fontFamily: "inherit", cursor: "pointer" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 20, padding: 16, display: "grid", gap: 12, boxShadow: "0 4px 16px rgba(15,23,42,0.06)" },
+  contextCard: { gap: 13, borderColor: "#bbf7d0", boxShadow: "0 6px 20px rgba(21,128,61,.08)" },
+  contextHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  contextTitle: { margin: "3px 0 0", color: "#0f172a", fontSize: 18, lineHeight: 1.1, fontWeight: 1000 },
+  contextBadge: { flex: "0 0 auto", display: "grid", placeItems: "center", minWidth: 52, height: 40, borderRadius: 12, background: "#dcfce7", color: "#15803d", fontSize: 16, fontWeight: 1000 },
+  selectorGrid: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 132px", gap: 10 },
+  fieldGroup: { display: "grid", gap: 6, minWidth: 0 },
+  contextHelp: { margin: 0, color: "#64748b", fontSize: 11.5, lineHeight: 1.35, fontWeight: 750 },
+  eyebrow: { display: "block", color: "#15803d", fontSize: 10.5, lineHeight: 1.1, fontWeight: 1000, textTransform: "uppercase", letterSpacing: ".06em" },
+  matchdayCard: { borderColor: "#dbeafe", boxShadow: "0 6px 20px rgba(37,99,235,.06)" },
+  sectionHeadingRow: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  matchdayNumber: { display: "grid", placeItems: "center", minWidth: 52, height: 40, borderRadius: 12, background: "#eff6ff", color: "#2563eb", fontSize: 16, fontWeight: 1000 },
+  operationContext: { display: "grid", gap: 3, padding: "11px 12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 13, color: "#0f172a" },
+  operationContextLabel: { color: "#64748b", fontSize: 10.5, fontWeight: 1000, textTransform: "uppercase", letterSpacing: ".05em" },
+  operationContextSmall: { color: "#64748b", fontSize: 11, fontWeight: 750 },
+  operationActions: { display: "grid", gap: 9 },
+  actionHelp: { margin: 0, color: "#64748b", fontSize: 11, lineHeight: 1.35, fontWeight: 750 },
   stack: { display: "grid", gap: 12 },
   cardTitle: { margin: 0, fontSize: 21, fontWeight: 1000, color: "#111827" },
   muted: { margin: 0, color: "#6b7280", fontSize: 13, fontWeight: 700, lineHeight: 1.45 },

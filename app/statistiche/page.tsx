@@ -384,35 +384,6 @@ export default function Statistiche() {
   const topCoach = seasonCoaches[0];
   const bestAverage = coverPlayer?.avg_points ?? 0;
   const recordPoints = useMemo(() => Math.max(0, ...rows.map((r) => Number(r.best_points) || 0)), [rows]);
-  const roleHot = useMemo(() => {
-    const grouped = new Map<string, { role: string; total: number; count: number }>();
-    for (const row of rows) {
-      const points = Number(row.avg_points) || 0;
-      if (points <= 0) continue;
-      const item = grouped.get(row.role) ?? { role: row.role, total: 0, count: 0 };
-      item.total += points;
-      item.count += 1;
-      grouped.set(row.role, item);
-    }
-    return [...grouped.values()]
-      .map((item) => ({ ...item, average: item.count > 0 ? item.total / item.count : 0 }))
-      .sort((a, b) => b.average - a.average)[0];
-  }, [rows]);
-  const teamHot = useMemo(() => {
-    const grouped = new Map<string, { team: string; total: number; count: number }>();
-    for (const row of rows) {
-      if (!row.team_name) continue;
-      const points = Number(row.total_points) || 0;
-      if (points <= 0) continue;
-      const item = grouped.get(row.team_name) ?? { team: row.team_name, total: 0, count: 0 };
-      item.total += points;
-      item.count += 1;
-      grouped.set(row.team_name, item);
-    }
-    return [...grouped.values()]
-      .map((item) => ({ ...item, average: item.count > 0 ? item.total / item.count : 0 }))
-      .sort((a, b) => b.average - a.average || b.total - a.total)[0];
-  }, [rows]);
   const coverGraph = useMemo(() => {
     if (coverHistory.length > 0) return coverHistory.slice(-6);
     if (!coverPlayer) return [];
@@ -668,23 +639,6 @@ export default function Statistiche() {
                 </button>
               </section>
             )}
-
-            <section style={s.insightGrid}>
-              {roleHot && (
-                <div className="fc-stats-card" style={{ ...s.insightTile, ...s.insightGreen }}>
-                  <small style={s.insightLabel}>Ruolo caldo</small>
-                  <strong style={s.insightTitle}>{ROLE_META[roleHot.role]?.label ?? roleHot.role}</strong>
-                  <span style={s.insightText}>Media positiva: {fmt(roleHot.average)} punti</span>
-                </div>
-              )}
-              {teamHot && (
-                <div className="fc-stats-card" style={{ ...s.insightTile, ...s.insightOrange }}>
-                  <small style={s.insightLabel}>Squadra hot</small>
-                  <strong style={s.insightTitle}>{teamHot.team}</strong>
-                  <span style={s.insightText}>Media: {fmt(teamHot.average)} punti per giocatore</span>
-                </div>
-              )}
-            </section>
 
             <section className="fc-stats-card" style={s.card} data-tutorial-target="stats-player-row">
               <div style={s.sectionHead}>
@@ -1248,17 +1202,10 @@ const s: Record<string, React.CSSProperties> = {
   trendBar: { display: "block", width: "100%", maxWidth: 28, borderRadius: "999px 999px 5px 5px", minHeight: 14, boxShadow: "0 7px 15px rgba(21,128,61,.16)" },
   trendLabel: { color: "#64748b", fontSize: 10, fontWeight: 900 },
   trendEmpty: { gridColumn: "1 / -1", alignSelf: "center", justifySelf: "center", color: "#64748b", fontSize: 12, fontWeight: 850, textAlign: "center" },
-  insightGrid: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9 },
   rankingGrid: { display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9 },
   rankingCard: { minWidth: 0, background: "white", border: "1px solid #e5e7eb", borderRadius: 18, padding: 13, boxShadow: "0 8px 20px rgba(15,23,42,.045)" },
   rankingHead: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, marginBottom: 9 },
   rankingIcon: { width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: 9, background: "#f0fdf4", color: "#15803d", fontSize: 16, fontWeight: 1000 },
-  insightTile: { minHeight: 112, borderRadius: 18, padding: 13, display: "grid", alignContent: "start", gap: 7, boxShadow: "0 8px 20px rgba(15,23,42,.045)" },
-  insightGreen: { background: "linear-gradient(145deg,#ffffff 0%,#eaf8ef 100%)", border: "1px solid rgba(21,128,61,.18)" },
-  insightOrange: { background: "linear-gradient(145deg,#ffffff 0%,#fff3e6 100%)", border: "1px solid rgba(224,123,26,.22)" },
-  insightLabel: { color: "#64748b", fontSize: 10.5, fontWeight: 1000, textTransform: "uppercase", letterSpacing: 0 },
-  insightTitle: { color: "#0f172a", fontSize: 19, lineHeight: 1.05, fontWeight: 1000 },
-  insightText: { color: "#64748b", fontSize: 11.5, lineHeight: 1.25, fontWeight: 800 },
   notice: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, border: "1px solid #fed7aa", background: "#fff7ed", color: "#9a3412", borderRadius: 14, padding: "11px 12px", fontSize: 12.5, lineHeight: 1.25, fontWeight: 850 },
   noticeButton: { flex: "0 0 auto", border: "1px solid #fdba74", background: "white", color: "#c2410c", borderRadius: 9, padding: "6px 9px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
   boardList: { display: "grid", gap: 2 },
