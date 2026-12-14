@@ -1599,6 +1599,23 @@ html[data-ui-theme="dark"] .fc-coach-page .fc-coach-read {
   background: linear-gradient(145deg, rgba(12,39,29,.92), rgba(8,17,29,.96)) !important;
 }
 
+/* The season reading is page copy, not a second card. */
+.fc-coach-page .fc-coach-read {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-breakdown-note {
+  background: rgba(2, 8, 14, .74) !important;
+  border-color: rgba(137, 173, 194, .20) !important;
+  color: #9eafbf !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-breakdown-note b {
+  color: #f5f7fb !important;
+}
+
 html[data-ui-theme="dark"] .fc-coach-page .fc-coach-chip-green {
   background: rgba(140,255,34,.14) !important;
   color: #8cff22 !important;

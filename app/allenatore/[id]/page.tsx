@@ -20,6 +20,12 @@ type CoachHistoryPoint = {
   possession?: number | null;
   shots_total?: number | null;
   shots_on_target?: number | null;
+  npxg?: number | null;
+  breakdown?: {
+    result?: number | null;
+    npxg?: number | null;
+    possession?: number | null;
+  } | null;
 };
 
 type CoachRow = {
@@ -65,6 +71,19 @@ function number(value: number | null | undefined) {
 function pct(value: number | null | undefined) {
   const raw = number(value);
   return raw <= 1 ? raw * 100 : raw;
+}
+
+function metricValue(value: number | null | undefined, suffix = "") {
+  if (value == null || !Number.isFinite(Number(value))) return "n.d.";
+  return `${fmt(value)}${suffix}`;
+}
+
+function signedValue(value: number | null | undefined) {
+  return value == null || !Number.isFinite(Number(value)) ? "n.d." : signedFmt(value);
+}
+
+function percentageValue(value: number | null | undefined) {
+  return value == null || !Number.isFinite(Number(value)) ? "n.d." : `${fmt(pct(value))}%`;
 }
 
 function CoachAvatar({ coach, size = 72 }: { coach: CoachRow; size?: number }) {
@@ -244,12 +263,12 @@ export default function Allenatore() {
                     <p style={s.sectionSub}>Numeri aggregati delle giornate disponibili.</p>
                     <Metric label="Gol fatti" value={String(coach.goals_for)} />
                     <Metric label="Gol subiti" value={String(coach.goals_against)} tone="negative" />
-                    <Metric label="Tiri medi" value={fmt(coach.avg_shots ?? 0)} />
-                    <Metric label="Possesso medio" value={`${fmt(pct(coach.avg_possession))}%`} />
+                    <Metric label="Tiri medi" value={metricValue(coach.avg_shots)} />
+                    <Metric label="Possesso medio" value={percentageValue(coach.avg_possession)} />
                   </div>
                 </section>
 
-                <section className="fc-coach-panel fc-coach-read" style={s.readPanel}>
+                <section className="fc-coach-read" style={s.readPanel}>
                   <h2 style={s.sectionTitle}>Lettura della stagione</h2>
                   <p style={s.readText}>L'allenatore entra nel fantacalcio attraverso i dati della squadra: risultati, produzione offensiva, possesso e solidita difensiva.</p>
                   <div style={s.readBadges}>
@@ -270,13 +289,13 @@ export default function Allenatore() {
             {view === "tactics" && (
               <section className="fc-coach-panel" style={s.largePanel}>
                 <h2 style={s.sectionTitle}>Dati tattici disponibili</h2>
-                <p style={s.sectionSub}>Questa vista usa esclusivamente dati importati per la squadra.</p>
+                <p style={s.sectionSub}>Questa vista usa dati importati per la squadra. n.d. = dato non disponibile.</p>
                 <div style={s.tacticRows}>
-                  <Metric label="Possesso medio" value={`${fmt(pct(coach.avg_possession))}%`} />
-                  <Metric label="Tiri medi" value={fmt(coach.avg_shots ?? 0)} />
-                  <Metric label="Tiri nello specchio" value={fmt(coach.avg_shots_on_target ?? 0)} />
-                  <Metric label="xG medio" value={fmt(coach.avg_npxg ?? 0)} />
-                  <Metric label="Percentuale vittorie" value={`${fmt(pct(coach.win_rate))}%`} />
+                  <Metric label="Possesso medio" value={percentageValue(coach.avg_possession)} />
+                  <Metric label="Tiri medi" value={metricValue(coach.avg_shots)} />
+                  <Metric label="Tiri nello specchio" value={metricValue(coach.avg_shots_on_target)} />
+                  <Metric label="npxG medio" value={metricValue(coach.avg_npxg)} />
+                  <Metric label="Percentuale vittorie" value={percentageValue(coach.win_rate)} />
                 </div>
               </section>
             )}
@@ -349,7 +368,7 @@ function CoachRecap({
       <div style={s.sectionHead}>
         <div>
           <h2 style={s.sectionTitle}>Recap giornata</h2>
-          <p style={s.sectionSub}>Apri una giornata per vedere il rendimento della squadra.</p>
+          <p style={s.sectionSub}>Apri una giornata per vedere rendimento e composizione del punteggio.</p>
         </div>
         <span className="fc-coach-recap-count" style={s.recapCount}>{history.length}</span>
       </div>
@@ -378,11 +397,18 @@ function CoachRecap({
               {open && (
                 <div className="fc-coach-history-details" style={s.historyDetails}>
                   <CoachRecapStat label="Risultato" value={coachResultLabel(item.result)} />
+                  <CoachRecapStat label="Bonus risultato" value={signedValue(item.breakdown?.result)} tone={item.breakdown?.result == null ? undefined : number(item.breakdown.result) < 0 ? "negative" : "positive"} />
+                  <CoachRecapStat label="npxG squadra" value={metricValue(item.npxg)} />
+                  <CoachRecapStat label="Bonus possesso" value={signedValue(item.breakdown?.possession)} tone={item.breakdown?.possession == null ? undefined : "positive"} />
                   <CoachRecapStat label="Gol fatti" value={item.goals_for == null ? "—" : String(Math.round(number(item.goals_for)))} />
                   <CoachRecapStat label="Gol subiti" value={item.goals_against == null ? "—" : String(Math.round(number(item.goals_against)))} />
                   <CoachRecapStat label="Tiri" value={item.shots_total == null ? "—" : String(Math.round(number(item.shots_total)))} />
-                  <CoachRecapStat label="Possesso" value={item.possession == null ? "—" : `${fmt(item.possession)}%`} />
+                  <CoachRecapStat label="Possesso" value={percentageValue(item.possession)} />
                   <CoachRecapStat label="Punteggio" value={signedFmt(item.points)} tone={number(item.points) < 0 ? "negative" : "positive"} />
+                  <div className="fc-coach-breakdown-note" style={s.breakdownNote}>
+                    <b>Come nasce il punteggio</b>
+                    <span>Risultato {signedValue(item.breakdown?.result)} · npxG {signedValue(item.breakdown?.npxg)} · possesso {signedValue(item.breakdown?.possession)}. Il valore finale è {signedFmt(item.points)}, dopo eventuale moltiplicatore e tetto della lega.</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -444,7 +470,7 @@ const s: Record<string, React.CSSProperties> = {
   sectionSub: { margin: "4px 0 0", color: "#64748b", fontSize: 10.5, lineHeight: 1.25, fontWeight: 800 },
   radar: { width: "100%", height: 190, display: "block", marginTop: 5 },
   metric: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderBottom: "1px solid #eef2f7", padding: "10px 0", color: "#64748b", fontSize: 11, fontWeight: 850 },
-  readPanel: { background: "linear-gradient(145deg,#ffffff 0%,#f0fdf4 100%)" },
+  readPanel: { background: "transparent", border: 0, boxShadow: "none", padding: "2px 4px" },
   readText: { margin: "8px 0 12px", color: "#475569", fontSize: 12, lineHeight: 1.4, fontWeight: 750 },
   readBadges: { display: "flex", flexWrap: "wrap", gap: 6 },
   readBadge: { borderRadius: 999, padding: "6px 9px", background: "#eef2f3", color: "#64748b", fontSize: 9.5, fontWeight: 1000 },
@@ -462,4 +488,5 @@ const s: Record<string, React.CSSProperties> = {
   historyChevron: { color: "#718277", fontSize: 15, textAlign: "center" },
   historyDetails: { display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 6, padding: "8px 4px 2px" },
   recapStat: { minWidth: 0, display: "grid", gap: 3, padding: "8px 7px", borderRadius: 10, background: "#f8fafc", border: "1px solid #eef2f7" },
+  breakdownNote: { gridColumn: "1 / -1", display: "grid", gap: 3, padding: "8px 10px", borderRadius: 10, background: "#f8fafc", border: "1px solid #eef2f7", color: "#64748b", fontSize: 10.5, lineHeight: 1.35 },
 };

@@ -23,6 +23,12 @@ const STAT_TYPES = {
   interceptions: ["Interceptions"],
   saves: ["Saves"],
   possession: ["Ball Possession %"],
+  shotsTotal: ["Total Shots", "Shots Total", "Total shots"],
+  shotsOnTarget: ["Shots On Target", "On Target", "Shots on Target"],
+  shotsOffTarget: ["Shots Off Target", "Off Target", "Shots off Target"],
+  shotsBlocked: ["Blocked Shots", "Shots Blocked", "Blocked shots"],
+  bigChances: ["Big Chances Created", "Big Chances"],
+  corners: ["Corner Kicks", "Corners"],
 };
 
 function readLocalEnv(path) {
@@ -272,7 +278,12 @@ function matchdayNumber(fixture) {
 }
 
 function normalizeStatName(value) {
-  return String(value ?? "").trim().toLowerCase();
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]+/g, " ")
+    .replace(/[()%]/g, " ")
+    .replace(/\s+/g, " ");
 }
 
 function statNames(detail) {
@@ -329,16 +340,16 @@ function teamStatValue(statistics, participantId, names, options = {}) {
   const excluded = (options.exclude ?? []).map(normalizeStatName);
   const rows = (statistics ?? []).filter((stat) => {
     if (stat.participant_id !== participantId) return false;
-    const type = normalizeStatName(stat.type?.name ?? stat.type?.developer_name);
-    if (!type) return false;
-    if (excluded.some((name) => type === name || type.includes(name))) return false;
-    return wanted.some((name) => type === name || type.includes(name));
+    const types = statNames(stat);
+    if (types.length === 0) return false;
+    if (excluded.some((name) => types.some((type) => type === name || type.includes(name)))) return false;
+    return wanted.some((name) => types.some((type) => type === name || type.includes(name)));
   });
 
   const found =
     rows.find((stat) => {
-      const type = normalizeStatName(stat.type?.name ?? stat.type?.developer_name);
-      return wanted.some((name) => type === name);
+      const types = statNames(stat);
+      return wanted.some((name) => types.some((type) => type === name));
     }) ?? rows[0];
 
   const value = found?.data?.value;
@@ -349,6 +360,51 @@ function teamIntStatValue(statistics, participantId, names, options = {}) {
   return Math.trunc(Math.max(0, teamStatValue(statistics, participantId, names, options)));
 }
 
+function nullableTeamStatValue(statistics, participantId, names, options = {}) {
+  const wanted = names.map(normalizeStatName);
+  const excluded = (options.exclude ?? []).map(normalizeStatName);
+  const rows = (statistics ?? []).filter((stat) => {
+    if (stat.participant_id !== participantId) return false;
+    const types = statNames(stat);
+    if (types.length === 0) return false;
+    if (excluded.some((name) => types.some((type) => type === name || type.includes(name)))) return false;
+    return wanted.some((name) => types.some((type) => type === name || type.includes(name)));
+  });
+
+  if (!rows.length) return null;
+  const found = rows.find((stat) => {
+    const types = statNames(stat);
+    return wanted.some((name) => types.some((type) => type === name));
+  }) ?? rows[0];
+  const value = found?.data?.value;
+  const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function expectedStatValue(detail, participantId, names) {
+  const wanted = names.map(normalizeStatName);
+  const expectedRows = [
+    ...(Array.isArray(detail?.expected) ? detail.expected : []),
+    ...(Array.isArray(detail?.xGFixture?.expected) ? detail.xGFixture.expected : []),
+  ];
+  const rows = expectedRows.filter((stat) => {
+    const statParticipantId = stat.participant_id ?? stat.participant?.id;
+    if (Number(statParticipantId) !== Number(participantId)) return false;
+    const types = [
+      stat.type?.name,
+      stat.type?.developer_name,
+      stat.type?.code,
+      stat.type_name,
+      stat.type_code,
+    ].map(normalizeStatName).filter(Boolean);
+    return wanted.some((name) => types.some((type) => type === name || type.includes(name)));
+  });
+  const found = rows[0];
+  const value = found?.data?.value ?? found?.value;
+  const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 function displayName(person) {
   return person?.display_name ?? person?.common_name ?? person?.name ?? [person?.firstname, person?.lastname].filter(Boolean).join(" ");
 }
@@ -357,6 +413,32 @@ function imageUrl(...values) {
   const value = values.find((item) => typeof item === "string" && item.trim());
   if (!value || /\/placeholder\.png$/i.test(value)) return null;
   return value;
+}
+
+function coachForParticipant(detail, participantId) {
+  const rows = Array.isArray(detail?.coaches) ? detail.coaches : [];
+  const teamRows = rows.filter((candidate) => {
+    const teamId = candidate?.team_id ?? candidate?.participant_id ?? candidate?.team?.id ?? candidate?.participant?.id;
+    return Number(teamId) === Number(participantId);
+  });
+  const fixtureDate = parseSportmonksDate(detail?.starting_at)?.getTime() ?? NaN;
+  const item = teamRows.find((candidate) => {
+    const start = candidate?.start ? new Date(`${candidate.start}T00:00:00Z`).getTime() : -Infinity;
+    const end = candidate?.end ? new Date(`${candidate.end}T23:59:59Z`).getTime() : Infinity;
+    return Number.isFinite(fixtureDate) && fixtureDate >= start && fixtureDate <= end;
+  }) ?? teamRows.find((candidate) => candidate?.active) ?? teamRows[0];
+  if (!item) return null;
+
+  const coach = item.coach ?? item.manager ?? item;
+  const id = coach?.id ?? item.coach_id ?? item.manager_id;
+  const name = displayName(coach);
+  if (!id || !name) return null;
+
+  return {
+    sportmonks_id: Number(id),
+    name,
+    image_url: imageUrl(coach.image_path, item.image_path),
+  };
 }
 
 async function ensureSerieA() {
@@ -501,8 +583,9 @@ async function importTeamsPlayersAndCoaches(competition, season) {
       currentSportmonksCoachIds.add(Number(coach.id));
       await upsertByLookup(
         "real_coaches",
-        { competition_id: competition.id, real_team_id: realTeam.id },
+        { competition_id: competition.id, sportmonks_id: coach.id },
         {
+          real_team_id: realTeam.id,
           name: coachName,
           active: true,
           sportmonks_id: coach.id,
@@ -674,6 +757,43 @@ async function findTeamBySportmonks(competitionId, sportmonksTeamId) {
   return selectOne("real_teams", { competition_id: competitionId, sportmonks_id: sportmonksTeamId }, "id,name");
 }
 
+async function resolveCoachForFixture(competition, realTeam, participantId, detail) {
+  const providerCoach = coachForParticipant(detail, participantId);
+
+  if (providerCoach?.sportmonks_id && providerCoach.name) {
+    const existing = await selectOne(
+      "real_coaches",
+      { competition_id: competition.id, sportmonks_id: providerCoach.sportmonks_id },
+      "id,real_team_id,sportmonks_id,active"
+    );
+    const values = {
+      real_team_id: realTeam.id,
+      name: providerCoach.name,
+      sportmonks_team_id: participantId,
+      image_url: providerCoach.image_url,
+    };
+
+    if (existing?.id) return updateById("real_coaches", existing.id, values, "id,real_team_id,sportmonks_id,active");
+
+    return insertOne(
+      "real_coaches",
+      {
+        competition_id: competition.id,
+        ...values,
+        sportmonks_id: providerCoach.sportmonks_id,
+        active: false,
+      },
+      "id,real_team_id,sportmonks_id,active"
+    );
+  }
+
+  return selectOne(
+    "real_coaches",
+    { competition_id: competition.id, real_team_id: realTeam.id, active: true },
+    "id,real_team_id,sportmonks_id"
+  );
+}
+
 async function findPlayerBySportmonks(competitionId, sportmonksPlayerId) {
   if (sportmonksPlayerId == null) return null;
   return selectOne("real_players", { competition_id: competitionId, sportmonks_id: sportmonksPlayerId }, "id,role,real_team_id");
@@ -690,7 +810,7 @@ async function findKeeperByTeam(competitionId, realTeamId) {
 
 async function importStatsForFixture(competition, season, fixture) {
   const detail = await sportmonks(`/fixtures/${fixture.sportmonks_id}`, {
-    include: "participants;scores;state;lineups.details.type;events.type;statistics.type;formations;coaches",
+    include: "participants;scores;state;lineups.details.type;events.type;statistics.type;formations;coaches;xGFixture",
   });
 
   const home = participantByLocation(detail, "home");
@@ -805,6 +925,66 @@ async function importStatsForFixture(competition, season, fixture) {
       score.goalsFor < score.goalsAgainst ? "loss" :
       "draw";
 
+    const npxg = expectedStatValue(detail, participant.id, STAT_TYPES.npxg)
+      ?? nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.npxg);
+    const possession = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.possession);
+    const shotsTotal = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.shotsTotal);
+    const shotsOnTarget = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.shotsOnTarget);
+    const shotsOffTarget = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.shotsOffTarget);
+    const shotsBlocked = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.shotsBlocked);
+    const bigChances = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.bigChances);
+    const corners = nullableTeamStatValue(detail.statistics, participant.id, STAT_TYPES.corners);
+
+    await upsertByLookup(
+      "team_match_stats",
+      {
+        fixture_id: fixture.id,
+        real_team_id: realTeam.id,
+      },
+      {
+        competition_id: competition.id,
+        season_id: season.id,
+        sportmonks_fixture_id: detail.id,
+        matchday_number: fixture.matchday_number,
+        goals_for: score.goalsFor,
+        goals_against: score.goalsAgainst,
+        result,
+        clean_sheet: score.goalsAgainst === 0,
+        npxg,
+        possession,
+        shots_total: shotsTotal == null ? null : Math.trunc(Math.max(0, shotsTotal)),
+        shots_on_target: shotsOnTarget == null ? null : Math.trunc(Math.max(0, shotsOnTarget)),
+        shots_off_target: shotsOffTarget == null ? null : Math.trunc(Math.max(0, shotsOffTarget)),
+        shots_blocked: shotsBlocked == null ? null : Math.trunc(Math.max(0, shotsBlocked)),
+        big_chances: bigChances == null ? null : Math.trunc(Math.max(0, bigChances)),
+        corners: corners == null ? null : Math.trunc(Math.max(0, corners)),
+        source: "sportmonks",
+        updated_at: new Date().toISOString(),
+      },
+      "id"
+    );
+
+    const realCoach = await resolveCoachForFixture(competition, realTeam, participant.id, detail);
+    if (realCoach?.id) {
+      await upsertByLookup(
+        "coach_fixture_assignments",
+        {
+          fixture_id: fixture.id,
+          real_team_id: realTeam.id,
+        },
+        {
+          competition_id: competition.id,
+          season_id: season.id,
+          sportmonks_fixture_id: detail.id,
+          matchday_number: fixture.matchday_number,
+          real_coach_id: realCoach.id,
+          source: coachForParticipant(detail, participant.id) ? "sportmonks" : "current_catalog_fallback",
+          updated_at: new Date().toISOString(),
+        },
+        "id"
+      );
+    }
+
     await upsertByLookup(
       "coach_stats",
       {
@@ -815,8 +995,8 @@ async function importStatsForFixture(competition, season, fixture) {
       },
       {
         result,
-        npxg: teamStatValue(detail.statistics, participant.id, STAT_TYPES.npxg) || null,
-        possession: teamStatValue(detail.statistics, participant.id, STAT_TYPES.possession) || null,
+        npxg,
+        possession,
         sportmonks_fixture_id: detail.id,
         updated_at: new Date().toISOString(),
       },
