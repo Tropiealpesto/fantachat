@@ -2042,3 +2042,84 @@ html[data-ui-theme="dark"] [style*="background: #f3fbf5"],
 html[data-ui-theme="dark"] [style*="background:#f3fbf5"] {
   background: rgba(2, 8, 14, .94) !important;
 }
+
+/* Keep compact badges legible and vertically centered across the two themes. */
+.fc-coach-chip,
+.fc-coach-example,
+.fc-coach-recap-count,
+.fc-stats-status,
+.fc-stats-count,
+.fc-stats-day,
+.fc-stats-filter,
+.fc-stats-metric,
+.fc-stats-sort,
+.fc-role-badge,
+.fc-competition-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fc-coach-chip,
+.fc-coach-example {
+  min-height: 28px;
+}
+
+.fc-coach-recap-count,
+.fc-stats-status,
+.fc-stats-count {
+  flex: 0 0 auto;
+}
+
+.fc-coach-history-button {
+  min-width: 0;
+}
+
+.fc-coach-history-button > span {
+  min-width: 0;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-count {
+  background: rgba(140, 255, 34, .12) !important;
+  border: 1px solid rgba(140, 255, 34, .55);
+  color: #8cff22 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-history-button {
+  background: rgba(2, 8, 14, .82) !important;
+  border-color: rgba(137, 173, 194, .28) !important;
+  color: #f5f7fb !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-history-button.is-open {
+  background: rgba(103, 255, 98, .08) !important;
+  border-color: rgba(140, 255, 34, .72) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-stat {
+  background: rgba(2, 8, 14, .74) !important;
+  border-color: rgba(137, 173, 194, .20) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-stat small {
+  color: #9eafbf !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-stat b {
+  color: #f5f7fb !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-stat b.is-positive {
+  color: #8cff22 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-recap-stat b.is-negative {
+  color: #ff6d78 !important;
+}

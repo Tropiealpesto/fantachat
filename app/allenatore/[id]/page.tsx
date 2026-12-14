@@ -92,8 +92,12 @@ function CoachAvatar({ coach, size = 72 }: { coach: CoachRow; size?: number }) {
   );
 }
 
-function Radar({ values }: { values: number[] }) {
+function Radar({ values, dark }: { values: number[]; dark: boolean }) {
   const labels = ["Vittorie", "Possesso", "Tiri", "xG", "Solidita"];
+  const gridColor = dark ? "#4c7487" : "#dbe7e0";
+  const mutedColor = dark ? "#9eafbf" : "#718277";
+  const accentColor = dark ? "#8cff22" : "#16834c";
+  const fillColor = dark ? "rgba(140,255,34,.24)" : "rgba(22,131,76,.18)";
   const cx = 115;
   const cy = 104;
   const radius = 72;
@@ -108,19 +112,19 @@ function Radar({ values }: { values: number[] }) {
 
   return (
     <svg viewBox="0 0 230 210" role="img" aria-label="Radar del rendimento della squadra" style={s.radar}>
-      {[0.33, 0.66, 1].map((level) => <polygon key={level} points={points(level)} fill="none" stroke="var(--fc-coach-grid)" strokeWidth="1" />)}
+      {[0.33, 0.66, 1].map((level) => <polygon key={level} points={points(level)} fill="none" stroke={gridColor} strokeWidth="1" />)}
       {labels.map((label, index) => {
         const angle = Math.PI / 2 + index * (2 * Math.PI) / labels.length;
         const x = cx + Math.cos(angle) * (radius + 18);
         const y = cy + Math.sin(angle) * (radius + 18);
-        return <text key={label} x={x} y={y} textAnchor="middle" fill="var(--fc-coach-muted)" fontSize="9" fontWeight="800">{label}</text>;
+        return <text key={label} x={x} y={y} textAnchor="middle" fill={mutedColor} fontSize="9" fontWeight="800">{label}</text>;
       })}
-      <polygon points={polygon} fill="var(--fc-coach-fill)" stroke="var(--fc-coach-accent)" strokeWidth="2.5" />
+      <polygon points={polygon} fill={fillColor} stroke={accentColor} strokeWidth="2.5" />
       {labels.map((label, index) => {
         const angle = Math.PI / 2 + index * (2 * Math.PI) / labels.length;
         const x = cx + Math.cos(angle) * radius * values[index];
         const y = cy + Math.sin(angle) * radius * values[index];
-        return <circle key={`${label}-point`} cx={x} cy={y} r="3" fill="var(--fc-coach-accent)" />;
+        return <circle key={`${label}-point`} cx={x} cy={y} r="3" fill={accentColor} />;
       })}
     </svg>
   );
@@ -134,6 +138,7 @@ export default function Allenatore() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>("overview");
+  const [openMatchday, setOpenMatchday] = useState<number | null>(null);
 
   useEffect(() => {
     if (!app.ready || !app.activeLeagueCompetitionId || !params?.id) return;
@@ -232,7 +237,7 @@ export default function Allenatore() {
                   <div className="fc-coach-panel" style={s.panel}>
                     <h2 style={s.sectionTitle}>Radar tattico</h2>
                     <p style={s.sectionSub}>Profilo derivato dalle prestazioni della squadra.</p>
-                    <Radar values={radarValues} />
+                    <Radar values={radarValues} dark={app.uiTheme === "dark"} />
                   </div>
                   <div className="fc-coach-panel" style={s.panel}>
                     <h2 style={s.sectionTitle}>Impatto</h2>
@@ -253,6 +258,12 @@ export default function Allenatore() {
                     <span className="fc-coach-chip" style={s.readBadge}>{coach.played_count} giornate</span>
                   </div>
                 </section>
+
+                <CoachRecap
+                  history={coach.history ?? []}
+                  openMatchday={openMatchday}
+                  onToggle={(matchday) => setOpenMatchday((current) => current === matchday ? null : matchday)}
+                />
               </>
             )}
 
@@ -280,14 +291,14 @@ export default function Allenatore() {
                   <strong style={s.trendScore}>{signedFmt(coach.total_points)}</strong>
                 </div>
                 <DotAreaChart
-                  points={coach.history.map((item) => ({ label: `G${item.matchday_number}`, value: number(item.points) }))}
-                  accentIndex={coach.history.length - 1}
+                  points={(coach.history ?? []).map((item) => ({ label: `G${item.matchday_number}`, value: number(item.points) }))}
+                  accentIndex={(coach.history ?? []).length - 1}
                   ariaLabel="Trend del punteggio allenatore"
                   height={180}
                   dark={app.uiTheme === "dark"}
                 />
                 <div style={s.historyList}>
-                  {coach.history.slice(-5).reverse().map((item) => (
+                  {(coach.history ?? []).slice(-5).reverse().map((item) => (
                     <div className="fc-coach-history-row" style={s.historyRow} key={item.matchday_number}>
                       <span>G{item.matchday_number}</span>
                       <small>{item.result === "win" ? "Vittoria" : item.result === "loss" ? "Sconfitta" : "Pareggio"}</small>
@@ -324,6 +335,89 @@ function Metric({ label, value, tone }: { label: string; value: string; tone?: "
   );
 }
 
+function CoachRecap({
+  history,
+  openMatchday,
+  onToggle,
+}: {
+  history: CoachHistoryPoint[];
+  openMatchday: number | null;
+  onToggle: (matchday: number) => void;
+}) {
+  return (
+    <section className="fc-coach-panel fc-coach-recap-panel" style={s.largePanel}>
+      <div style={s.sectionHead}>
+        <div>
+          <h2 style={s.sectionTitle}>Recap giornata</h2>
+          <p style={s.sectionSub}>Apri una giornata per vedere il rendimento della squadra.</p>
+        </div>
+        <span className="fc-coach-recap-count" style={s.recapCount}>{history.length}</span>
+      </div>
+
+      <div style={s.historyList}>
+        {history.slice().reverse().map((item) => {
+          const open = openMatchday === item.matchday_number;
+          return (
+            <div key={item.matchday_number}>
+              <button
+                type="button"
+                className={`fc-coach-history-row fc-coach-history-button${open ? " is-open" : ""}`}
+                style={{ ...s.historyRow, ...s.historyButton, ...(open ? s.historyRowOpen : {}) }}
+                aria-expanded={open}
+                onClick={() => onToggle(item.matchday_number)}
+              >
+                <span style={s.historyMatchday}>
+                  <b>G{item.matchday_number}</b>
+                  <small>{coachResultLabel(item.result)}</small>
+                </span>
+                <span style={s.historySummary}>{coachSummary(item)}</span>
+                <strong style={s.historyPoints}>{signedFmt(item.points)}</strong>
+                <span style={s.historyChevron}>{open ? "↑" : "↓"}</span>
+              </button>
+
+              {open && (
+                <div className="fc-coach-history-details" style={s.historyDetails}>
+                  <CoachRecapStat label="Risultato" value={coachResultLabel(item.result)} />
+                  <CoachRecapStat label="Gol fatti" value={item.goals_for == null ? "—" : String(Math.round(number(item.goals_for)))} />
+                  <CoachRecapStat label="Gol subiti" value={item.goals_against == null ? "—" : String(Math.round(number(item.goals_against)))} />
+                  <CoachRecapStat label="Tiri" value={item.shots_total == null ? "—" : String(Math.round(number(item.shots_total)))} />
+                  <CoachRecapStat label="Possesso" value={item.possession == null ? "—" : `${fmt(item.possession)}%`} />
+                  <CoachRecapStat label="Punteggio" value={signedFmt(item.points)} tone={number(item.points) < 0 ? "negative" : "positive"} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {history.length === 0 && <div className="fc-stats-empty" style={s.empty}>Nessun recap disponibile.</div>}
+      </div>
+    </section>
+  );
+}
+
+function CoachRecapStat({ label, value, tone }: { label: string; value: string; tone?: "positive" | "negative" }) {
+  return (
+    <div className="fc-coach-recap-stat" style={s.recapStat}>
+      <small>{label}</small>
+      <b className={tone === "negative" ? "is-negative" : tone === "positive" ? "is-positive" : undefined}>{value}</b>
+    </div>
+  );
+}
+
+function coachResultLabel(result?: string | null) {
+  if (result === "win") return "Vittoria";
+  if (result === "loss") return "Sconfitta";
+  if (result === "draw") return "Pareggio";
+  return "Giornata";
+}
+
+function coachSummary(item: CoachHistoryPoint) {
+  if (item.goals_for != null && item.goals_against != null) {
+    return `${Math.round(number(item.goals_for))}-${Math.round(number(item.goals_against))}`;
+  }
+  return item.clean_sheet ? "Clean sheet" : "Dati squadra";
+}
+
 const s: Record<string, React.CSSProperties> = {
   container: { maxWidth: 520, margin: "0 auto", padding: "12px 14px 100px", display: "grid", gap: 10 },
   back: { justifySelf: "start", border: "1px solid #e5e7eb", background: "white", color: "#0f172a", borderRadius: 12, padding: "9px 12px", fontSize: 12.5, fontWeight: 900, fontFamily: "inherit", cursor: "pointer" },
@@ -357,5 +451,15 @@ const s: Record<string, React.CSSProperties> = {
   tacticRows: { display: "grid", gap: 0, marginTop: 12 },
   trendScore: { color: "#15803d", fontSize: 23, fontWeight: 1000 },
   historyList: { display: "grid", gap: 5, marginTop: 10 },
+  empty: { padding: 14, textAlign: "center" },
   historyRow: { display: "grid", gridTemplateColumns: "40px 1fr auto", alignItems: "center", gap: 8, borderTop: "1px solid #eef2f7", padding: "8px 0", color: "#0f172a", fontSize: 12, fontWeight: 1000 },
+  recapCount: { minWidth: 28, height: 28, padding: "0 8px", display: "inline-flex", alignItems: "center", justifyContent: "center", borderRadius: 999, background: "#eef8f1", color: "#16834c", fontSize: 11, fontWeight: 1000 },
+  historyButton: { width: "100%", gridTemplateColumns: "58px minmax(0,1fr) auto 18px", border: "1px solid #eef2f7", borderRadius: 12, background: "#ffffff", padding: "10px 10px", textAlign: "left", cursor: "pointer", fontFamily: "inherit" },
+  historyRowOpen: { borderColor: "#7bc99b", background: "#f4fbf6" },
+  historyMatchday: { display: "grid", gap: 2, minWidth: 0 },
+  historySummary: { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#64748b", fontSize: 11, fontWeight: 850 },
+  historyPoints: { color: "#16834c", fontSize: 13, whiteSpace: "nowrap" },
+  historyChevron: { color: "#718277", fontSize: 15, textAlign: "center" },
+  historyDetails: { display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 6, padding: "8px 4px 2px" },
+  recapStat: { minWidth: 0, display: "grid", gap: 3, padding: "8px 7px", borderRadius: 10, background: "#f8fafc", border: "1px solid #eef2f7" },
 };
