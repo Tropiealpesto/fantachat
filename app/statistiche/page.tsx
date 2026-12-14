@@ -520,7 +520,10 @@ export default function Statistiche() {
                     setShowAll(false);
                   }}
                 >
-                  G{md.matchday_number}
+                  <span>G{md.matchday_number}</span>
+                  {selectedMatchday === md.matchday_number && (
+                    <span className="fc-stats-day-check" aria-hidden="true">✓</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -1223,11 +1226,11 @@ const s: Record<string, React.CSSProperties> = {
   tabActive: { background: "#0f172a", color: "white" },
   scopeControls: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 8, background: "white", border: "1px solid #e5e7eb", borderRadius: 14, padding: 8, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
   dayFilters: { display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", minWidth: 0 },
-  dayBtn: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", minWidth: 48, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 12, padding: "8px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
+  dayBtn: { position: "relative", flex: "0 0 auto", display: "inline-grid", placeItems: "center", minWidth: 48, height: 34, border: "1px solid #e5e7eb", background: "#f8fafc", color: "#64748b", borderRadius: 12, padding: "8px 10px", fontSize: 11.5, fontWeight: 950, fontFamily: "inherit", cursor: "pointer" },
   dayBtnPlayed: { background: "#ecfdf3", color: "#15803d", borderColor: "#86efac" },
   dayBtnLive: { background: "#fff7ed", color: "#c2410c", borderColor: "#fdba74" },
   dayBtnFuture: { background: "#e5e7eb", color: "#64748b", borderColor: "#cbd5e1" },
-  dayBtnActive: { boxShadow: "0 0 0 2px rgba(15,23,42,.16)", transform: "translateY(-1px)" },
+  dayBtnActive: { background: "#ffffff", color: "#15803d", borderColor: "#16a34a", boxShadow: "0 0 0 2px rgba(22,163,74,.12), 0 0 14px rgba(22,163,74,.18)" },
   dayBtnTotalActive: { background: "#0f172a", color: "white", borderColor: "#0f172a", boxShadow: "0 0 0 2px rgba(15,23,42,.16)" },
   sortBtn: { border: "1px solid rgba(224,123,26,.30)", background: "#fff7ed", color: "#c45f0a", borderRadius: 999, padding: "8px 10px", fontSize: 11.5, fontWeight: 1000, fontFamily: "inherit", cursor: "pointer", whiteSpace: "nowrap" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 18, padding: 14, boxShadow: "0 8px 22px rgba(15,23,42,.055)" },
