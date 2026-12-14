@@ -2140,3 +2140,77 @@ html[data-ui-theme="dark"] .fc-coach-recap-stat b.is-positive {
 html[data-ui-theme="dark"] .fc-coach-recap-stat b.is-negative {
   color: #ff6d78 !important;
 }
+
+/* Season recap cards and role filters. */
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-season-spotlight {
+  background: linear-gradient(135deg, #071b12 0%, #0c5d31 72%, #7a3d12 170%) !important;
+  border-color: rgba(140, 255, 34, .48) !important;
+  box-shadow: 0 0 24px rgba(140, 255, 34, .12) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-ranking-card {
+  background: var(--fc-coach-surface) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-compact-row {
+  background: var(--fc-coach-surface-2) !important;
+  border-color: rgba(76, 116, 135, .48) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-podium-card {
+  background: var(--fc-coach-surface-2) !important;
+  border-color: rgba(76, 116, 135, .48) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-podium-card:first-child {
+  background: linear-gradient(160deg, #0d6b37, #071b12) !important;
+  border-color: rgba(140, 255, 34, .58) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-P:not(.is-active) {
+  background: rgba(245, 158, 11, .13) !important;
+  border-color: rgba(245, 158, 11, .50) !important;
+  color: #fbbf24 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-D:not(.is-active) {
+  background: rgba(34, 197, 94, .13) !important;
+  border-color: rgba(34, 197, 94, .50) !important;
+  color: #58ff94 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-C:not(.is-active) {
+  background: rgba(59, 130, 246, .13) !important;
+  border-color: rgba(59, 130, 246, .50) !important;
+  color: #7db2ff !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-A:not(.is-active) {
+  background: rgba(239, 68, 68, .13) !important;
+  border-color: rgba(239, 68, 68, .50) !important;
+  color: #ff7b83 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-P.is-active {
+  background: #f59e0b !important;
+  border-color: #f59e0b !important;
+  color: #241000 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-D.is-active {
+  background: #22c55e !important;
+  border-color: #22c55e !important;
+  color: #03130a !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-C.is-active {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #061225 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-role-filter-A.is-active {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+  color: #250305 !important;
+}
