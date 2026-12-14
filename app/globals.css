@@ -1326,6 +1326,294 @@ html[data-ui-theme="dark"] .fc-stats-metric.is-active {
   color: #ff9d44 !important;
 }
 
+/* Statistics and coach profiles: the dark skin follows the neon mockups. */
+html[data-ui-theme="dark"] .fc-stats-page,
+html[data-ui-theme="dark"] .fc-coach-page {
+  --fc-coach-accent: #8cff22;
+  --fc-coach-accent-2: #ff8a26;
+  --fc-coach-surface: rgba(8, 17, 29, .94);
+  --fc-coach-surface-2: rgba(16, 29, 43, .96);
+  --fc-coach-grid: rgba(76, 116, 135, .55);
+  --fc-coach-muted: #9eafbf;
+  --fc-coach-fill: rgba(140, 255, 34, .24);
+}
+
+html[data-ui-theme="dark"] .fc-stats-page::before,
+html[data-ui-theme="dark"] .fc-coach-page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 72vh;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0 14%, rgba(140,255,34,.025) 14% 25%, transparent 25% 51%, rgba(78,155,255,.022) 51% 65%, transparent 65% 82%, rgba(255,138,38,.025) 82% 94%, transparent 94%),
+    radial-gradient(circle at 50% 18%, rgba(140,255,34,.075), transparent 34%);
+  opacity: .9;
+  z-index: -1;
+}
+
+html[data-ui-theme="dark"] .fc-stats-hero {
+  background:
+    radial-gradient(circle at 88% 5%, rgba(255,138,38,.20), transparent 29%),
+    radial-gradient(circle at 14% 0%, rgba(140,255,34,.12), transparent 32%),
+    linear-gradient(145deg, rgba(7,18,28,.98), rgba(7,24,30,.97)) !important;
+  border: 1px solid rgba(140,255,34,.42) !important;
+  box-shadow: inset 0 0 28px rgba(140,255,34,.055), 0 0 24px rgba(140,255,34,.12), 0 18px 42px rgba(0,0,0,.42) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-hero h1,
+html[data-ui-theme="dark"] .fc-stats-hero .fc-stats-kpi b {
+  text-shadow: 0 0 16px rgba(140,255,34,.18);
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-tabs,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-controls {
+  background: var(--fc-coach-surface) !important;
+  border-color: rgba(76,116,135,.54) !important;
+  box-shadow: inset 0 0 18px rgba(140,255,34,.025), 0 16px 36px rgba(0,0,0,.34) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-tabs {
+  padding: 4px !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-tab {
+  color: #a9b6c5 !important;
+  background: transparent !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-tab.is-active {
+  color: #061008 !important;
+  background: #8cff22 !important;
+  border-color: #8cff22 !important;
+  box-shadow: 0 0 20px rgba(140,255,34,.26) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page h2,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card h2,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card b,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card strong {
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page p,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card small,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-card span {
+  color: #9eafbf !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-cover,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-highlight {
+  background:
+    radial-gradient(circle at 95% 0%, rgba(140,255,34,.10), transparent 34%),
+    var(--fc-coach-surface) !important;
+  border-color: rgba(140,255,34,.38) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-cover .fc-stats-cover,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-highlight-main {
+  background: transparent !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-cover .fc-stats-cover-score,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-highlight-score {
+  color: #8cff22 !important;
+  text-shadow: 0 0 14px rgba(140,255,34,.25);
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-compact-score,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-row-metric strong {
+  color: #8cff22 !important;
+  text-shadow: 0 0 12px rgba(140,255,34,.20);
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-row-metric small {
+  color: #9eafbf !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-day {
+  background: rgba(16,29,43,.96) !important;
+  border-color: rgba(76,116,135,.54) !important;
+  color: #a9b6c5 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-day.is-active,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-day[style*="background: rgb(15, 23, 42)"] {
+  background: #8cff22 !important;
+  border-color: #8cff22 !important;
+  color: #061008 !important;
+  box-shadow: 0 0 18px rgba(140,255,34,.22) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-player-row,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-picker,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-mini,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-compare-metric,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-empty,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-row {
+  background: var(--fc-coach-surface-2) !important;
+  border-color: rgba(76,116,135,.48) !important;
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-player-row:hover,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-row:hover,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-highlight-main:hover {
+  border-color: rgba(140,255,34,.72) !important;
+  box-shadow: 0 0 18px rgba(140,255,34,.12) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-avatar {
+  background: linear-gradient(145deg, rgba(255,138,38,.22), rgba(14,32,45,.96)) !important;
+  border-color: #ff8a26 !important;
+  box-shadow: 0 0 0 4px rgba(255,138,38,.08), 0 0 18px rgba(255,138,38,.16) !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-avatar span {
+  color: #ff9d44 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-filter.is-active span {
+  color: inherit !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-row-metric strong,
+html[data-ui-theme="dark"] .fc-stats-page .fc-coach-highlight-score,
+html[data-ui-theme="dark"] .fc-stats-page .fc-cover-score {
+  color: #8cff22 !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page input,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-input,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-metric,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-filter {
+  background: rgba(3,10,18,.94) !important;
+  border-color: rgba(76,116,135,.54) !important;
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-filter.is-active,
+html[data-ui-theme="dark"] .fc-stats-page .fc-stats-metric.is-active {
+  background: rgba(140,255,34,.14) !important;
+  border-color: rgba(140,255,34,.68) !important;
+  color: #8cff22 !important;
+  box-shadow: 0 0 16px rgba(140,255,34,.12) !important;
+}
+
+html[data-ui-theme="dark"] .fc-player-page .fc-player-hero {
+  background:
+    radial-gradient(circle at 92% 6%, rgba(255,138,38,.16), transparent 28%),
+    radial-gradient(circle at 12% 0%, rgba(140,255,34,.12), transparent 30%),
+    linear-gradient(145deg, rgba(7,18,28,.98), rgba(7,24,30,.97)) !important;
+  border-color: rgba(140,255,34,.42) !important;
+  box-shadow: inset 0 0 28px rgba(140,255,34,.05), 0 0 24px rgba(140,255,34,.12), 0 18px 42px rgba(0,0,0,.42) !important;
+}
+
+html[data-ui-theme="dark"] .fc-player-page .fc-player-hero h1 {
+  color: #f5fbff !important;
+  text-shadow: 0 0 15px rgba(140,255,34,.16);
+}
+
+html[data-ui-theme="dark"] .fc-player-page .fc-player-hero p,
+html[data-ui-theme="dark"] .fc-player-page .fc-player-hero small {
+  color: #a9b6c5 !important;
+}
+
+html[data-ui-theme="dark"] .fc-player-page .fc-player-kpi {
+  background: rgba(16,29,43,.96) !important;
+  border-color: rgba(76,116,135,.54) !important;
+  box-shadow: inset 0 0 14px rgba(140,255,34,.025) !important;
+}
+
+html[data-ui-theme="dark"] .fc-player-page .fc-player-kpi b {
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-back,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-tabs,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-hero,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-panel {
+  background: var(--fc-coach-surface) !important;
+  border-color: rgba(76,116,135,.54) !important;
+  color: #f5fbff !important;
+  box-shadow: inset 0 0 18px rgba(140,255,34,.025), 0 16px 36px rgba(0,0,0,.34) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-hero {
+  background:
+    radial-gradient(circle at 92% 8%, rgba(255,138,38,.18), transparent 28%),
+    radial-gradient(circle at 8% 0%, rgba(78,155,255,.15), transparent 32%),
+    linear-gradient(145deg, rgba(7,18,28,.98), rgba(7,24,30,.97)) !important;
+  border-color: rgba(255,138,38,.50) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-back {
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-tabs button {
+  color: #a9b6c5 !important;
+  background: transparent !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-tabs button.is-active {
+  color: #061008 !important;
+  background: #8cff22 !important;
+  box-shadow: 0 0 18px rgba(140,255,34,.22) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page h1,
+html[data-ui-theme="dark"] .fc-coach-page h2,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-kpi b {
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page p,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-panel p,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-kpi small,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-metric span,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-history-row small {
+  color: #9eafbf !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-kpi,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-metric,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-history-row {
+  background: rgba(16,29,43,.96) !important;
+  border-color: rgba(76,116,135,.48) !important;
+  color: #f5fbff !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-metric b,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-kpi b,
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-history-row b {
+  color: #8cff22 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-metric b.is-negative {
+  color: #ff6d78 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-read {
+  background: linear-gradient(145deg, rgba(12,39,29,.92), rgba(8,17,29,.96)) !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-chip-green {
+  background: rgba(140,255,34,.14) !important;
+  color: #8cff22 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-chip-orange {
+  background: rgba(255,138,38,.14) !important;
+  color: #ff9d44 !important;
+}
+
+html[data-ui-theme="dark"] .fc-coach-page .fc-coach-detail-avatar {
+  border-color: #ff8a26 !important;
+  box-shadow: 0 0 0 5px rgba(255,138,38,.08), 0 0 24px rgba(255,138,38,.18) !important;
+}
+
 /* Shared interaction polish: keeps all app surfaces predictable on mobile and desktop. */
 html {
   overflow-x: hidden;

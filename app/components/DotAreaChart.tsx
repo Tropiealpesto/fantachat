@@ -12,6 +12,7 @@ type DotAreaChartProps = {
   accentIndex?: number;
   ariaLabel: string;
   height?: number;
+  dark?: boolean;
 };
 
 function compactNumber(value: number) {
@@ -23,6 +24,7 @@ export default function DotAreaChart({
   accentIndex = -1,
   ariaLabel,
   height = 158,
+  dark = false,
 }: DotAreaChartProps) {
   const rawId = useId();
   const gradientId = `dot-area-${rawId.replace(/:/g, "")}`;
@@ -30,6 +32,11 @@ export default function DotAreaChart({
   const plot = { left: 10, right: 10, top: 14, bottom: 30 };
   const plotWidth = width - plot.left - plot.right;
   const plotHeight = height - plot.top - plot.bottom;
+  const chartLine = dark ? "#8cff22" : "#16834c";
+  const chartFill = dark ? "#8cff22" : "#15803d";
+  const gridLine = dark ? "#274055" : "#e5eee8";
+  const baselineLine = dark ? "#3b5b69" : "#cbded1";
+  const labelColor = dark ? "#a9b6c5" : "#718277";
 
   const geometry = (() => {
     const safePoints = points.length > 0 ? points : [{ label: "—", value: 0 }];
@@ -61,16 +68,16 @@ export default function DotAreaChart({
       <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#15803d" stopOpacity=".28" />
-            <stop offset="100%" stopColor="#15803d" stopOpacity=".025" />
+            <stop offset="0%" stopColor={chartFill} stopOpacity={dark ? ".26" : ".28"} />
+            <stop offset="100%" stopColor={chartFill} stopOpacity=".025" />
           </linearGradient>
         </defs>
 
-        <line x1={plot.left} y1={geometry.top} x2={width - plot.right} y2={geometry.top} stroke="#e5eee8" strokeWidth="1" strokeDasharray="3 7" />
-        <line x1={plot.left} y1={geometry.mid} x2={width - plot.right} y2={geometry.mid} stroke="#e5eee8" strokeWidth="1" strokeDasharray="3 7" />
-        <line x1={plot.left} y1={geometry.baseline} x2={width - plot.right} y2={geometry.baseline} stroke="#cbded1" strokeWidth="1.4" />
+        <line x1={plot.left} y1={geometry.top} x2={width - plot.right} y2={geometry.top} stroke={gridLine} strokeWidth="1" strokeDasharray="3 7" />
+        <line x1={plot.left} y1={geometry.mid} x2={width - plot.right} y2={geometry.mid} stroke={gridLine} strokeWidth="1" strokeDasharray="3 7" />
+        <line x1={plot.left} y1={geometry.baseline} x2={width - plot.right} y2={geometry.baseline} stroke={baselineLine} strokeWidth="1.4" />
         <path d={geometry.areaPath} fill={`url(#${gradientId})`} />
-        <path d={geometry.linePath} fill="none" stroke="#16834c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity=".58" />
+        <path d={geometry.linePath} fill="none" stroke={chartLine} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={dark ? ".9" : ".58"} />
 
         {geometry.mapped.map((point, index) => {
           const selected = index === accentIndex;
@@ -80,8 +87,8 @@ export default function DotAreaChart({
               cx={point.x}
               cy={point.y}
               r={selected ? 7.5 : 5.5}
-              fill={selected ? "#e07b1a" : "#16834c"}
-              stroke="#fff"
+              fill={selected ? "#ff8a26" : chartLine}
+              stroke={dark ? "#081018" : "#fff"}
               strokeWidth={selected ? 3.5 : 3}
             />
           );
@@ -93,7 +100,7 @@ export default function DotAreaChart({
             x={point.x}
             y={height - 7}
             textAnchor="middle"
-            fill="#718277"
+            fill={labelColor}
             fontFamily="Arial, Helvetica, sans-serif"
             fontSize={geometry.mapped.length > 7 ? 8.5 : 10}
             fontWeight="700"

@@ -36,7 +36,48 @@ type PlayerDetail = {
   history?: PlayerHistoryPoint[] | null;
 };
 
-type Section = "overview" | "players" | "compare";
+type CoachHistoryPoint = {
+  matchday_number: number;
+  points: number;
+  result?: string | null;
+  goals_for?: number | null;
+  goals_against?: number | null;
+  clean_sheet?: boolean | null;
+  possession?: number | null;
+  shots_total?: number | null;
+  breakdown?: {
+    result?: number | null;
+    npxg?: number | null;
+    possession?: number | null;
+  } | null;
+};
+
+type CoachRow = {
+  coach_id: string;
+  coach_name: string;
+  team_name: string | null;
+  image_url?: string | null;
+  played_count: number;
+  total_points: number;
+  avg_points: number;
+  best_points: number;
+  worst_points: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  win_rate: number;
+  goals_for: number;
+  goals_against: number;
+  clean_sheets: number;
+  avg_npxg: number | null;
+  avg_possession: number | null;
+  avg_shots: number | null;
+  avg_shots_on_target: number | null;
+  last_matchday: number | null;
+  history: CoachHistoryPoint[];
+};
+
+type Section = "overview" | "players" | "coaches" | "compare";
 type MetricKey = "avg" | "total" | "played" | "best" | "worst";
 type SortDir = "desc" | "asc";
 
@@ -70,6 +111,15 @@ function playerLabel(r: Row) {
 function playerSub(r: Row) {
   const role = ROLE_META[r.role]?.label ?? r.role;
   return r.team_name ? `${role} - ${r.team_name}` : role;
+}
+
+function coachInitials(row: CoachRow) {
+  return row.coach_name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
 }
 
 function matchdayStatusLabel(status: string | null | undefined) {
@@ -130,12 +180,38 @@ function PlayerAvatar({ row, size = 30 }: { row: Row; size?: number }) {
   return <RoleBadge role={row.role} />;
 }
 
+function CoachAvatar({ row, size = 42 }: { row: CoachRow; size?: number }) {
+  const [failed, setFailed] = useState(false);
+
+  if (row.image_url && !failed) {
+    return (
+      <span className="fc-coach-avatar" style={{ ...s.coachAvatar, width: size, height: size }}>
+        <img
+          src={row.image_url}
+          alt=""
+          style={s.coachAvatarImg}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span className="fc-coach-avatar" style={{ ...s.coachAvatar, width: size, height: size }}>
+      <span style={s.coachInitials}>{coachInitials(row)}</span>
+    </span>
+  );
+}
+
 export default function Statistiche() {
   const app = useRequireApp(true);
   const router = useRouter();
   const [overallRows, setOverallRows] = useState<Row[]>([]);
   const [matchdayRows, setMatchdayRows] = useState<Row[]>([]);
   const [matchdays, setMatchdays] = useState<MatchdayOption[]>([]);
+  const [coachRows, setCoachRows] = useState<CoachRow[]>([]);
   const [selectedMatchday, setSelectedMatchday] = useState<number | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [loading, setLoading] = useState(true);
@@ -164,6 +240,7 @@ export default function Statistiche() {
     setOverallRows([]);
     setMatchdayRows([]);
     setMatchdays([]);
+    setCoachRows([]);
     setSelectedMatchday(null);
     setCoverHistory([]);
 
@@ -176,17 +253,19 @@ export default function Statistiche() {
     let off = false;
     const load = async () => {
       try {
-        const [stats, dayRows] = await Promise.all([
+        const [stats, dayRows, coaches] = await Promise.all([
           rpcJson<Row[]>("get_player_stats", { p_league_competition_id: app.activeLeagueCompetitionId }),
           rpcJson<MatchdayOption[]>("get_player_stats_matchdays", {
             p_league_competition_id: app.activeLeagueCompetitionId,
           }),
+          rpcJson<CoachRow[]>("get_coach_stats", { p_league_competition_id: app.activeLeagueCompetitionId }).catch(() => []),
         ]);
 
         if (off) return;
         setOverallRows(stats ?? []);
         setMatchdayRows([]);
         setMatchdays([...(dayRows ?? [])].sort((a, b) => a.matchday_number - b.matchday_number));
+        setCoachRows([...(coaches ?? [])].sort((a, b) => Number(b.avg_points) - Number(a.avg_points) || a.coach_name.localeCompare(b.coach_name)));
       } catch (error) {
         console.warn("[statistics] load failed", error);
         if (!off) setStatsError("Non riesco a caricare le statistiche. Riprova tra poco.");
@@ -279,6 +358,7 @@ export default function Statistiche() {
   const playerA = overallRows.find((r) => r.player_id === effectiveCompareA) ?? overallRows[0];
   const playerB = overallRows.find((r) => r.player_id === effectiveCompareB) ?? overallRows.find((r) => r.player_id !== playerA?.player_id) ?? overallRows[0];
   const coverPlayer = topThree[0];
+  const topCoach = coachRows[0];
   const bestAverage = topThree[0]?.avg_points ?? 0;
   const recordPoints = useMemo(() => Math.max(0, ...rows.map((r) => Number(r.best_points) || 0)), [rows]);
   const roleHot = useMemo(() => {
@@ -322,6 +402,7 @@ export default function Statistiche() {
   const accent = app.competitionTheme.primary;
 
   const openPlayer = useCallback((id: string) => router.push(`/giocatore/${id}`), [router]);
+  const openCoach = useCallback((id: string) => router.push(`/allenatore/${id}`), [router]);
 
   useEffect(() => {
     if (!app.ready || !app.activeLeagueCompetitionId || !coverPlayer?.player_id) return;
@@ -380,10 +461,10 @@ export default function Statistiche() {
         <nav className="fc-stats-tabs" style={s.tabs} aria-label="Sezioni statistiche" data-tutorial-target="stats-tabs">
           <Tab active={section === "overview"} onClick={() => setSection("overview")} label="Panoramica" />
           <Tab active={section === "players"} onClick={() => setSection("players")} label="Giocatori" />
-          <Tab active={section === "compare"} onClick={() => setSection("compare")} label="Confronto" />
+          <Tab active={section === "coaches"} onClick={() => setSection("coaches")} label="Allenatori" />
         </nav>
 
-        {section !== "compare" && (
+        {(section === "overview" || section === "players") && (
           <section className="fc-stats-controls" style={s.scopeControls} data-tutorial-target="stats-controls">
             <div style={s.dayFilters}>
               <button
@@ -463,10 +544,31 @@ export default function Statistiche() {
                     <b style={s.coverName}>{playerLabel(coverPlayer)}</b>
                     <small style={s.coverSub}>{playerSub(coverPlayer)}</small>
                   </span>
-                  <strong style={s.coverScore}>{fmt(coverPlayer.avg_points)}</strong>
+                  <strong className="fc-stats-cover-score" style={s.coverScore}>{fmt(coverPlayer.avg_points)}</strong>
                 </button>
 
-                <MiniTrend points={coverGraph} />
+                <MiniTrend points={coverGraph} dark={app.uiTheme === "dark"} />
+              </section>
+            )}
+
+            {topCoach && (
+              <section className="fc-stats-card fc-coach-highlight" style={s.coachHighlight}>
+                <div style={s.sectionHead}>
+                  <div>
+                    <h2 style={s.sectionTitle}>Allenatori</h2>
+                    <p style={s.sectionSub}>La tattica entra nella lettura della giornata.</p>
+                  </div>
+                  <button type="button" style={s.linkBtn} onClick={() => setSection("coaches")}>Database</button>
+                </div>
+
+                <button type="button" className="fc-coach-highlight-main" style={s.coachHighlightMain} onClick={() => openCoach(topCoach.coach_id)}>
+                  <CoachAvatar row={topCoach} size={52} />
+                  <span style={{ minWidth: 0 }}>
+                    <b style={s.coverName}>{topCoach.coach_name}</b>
+                    <small style={s.coverSub}>{topCoach.team_name ?? "Allenatore"} · {fmt(topCoach.avg_points)} pt medi</small>
+                  </span>
+                  <strong className="fc-coach-highlight-score" style={s.coachHighlightScore}>{fmt(topCoach.avg_points)}</strong>
+                </button>
               </section>
             )}
 
@@ -505,7 +607,7 @@ export default function Statistiche() {
                       <b style={s.compactName}>{playerLabel(r)}</b>
                       <small style={s.compactSub}>{index === 0 ? "Top media" : "Top equilibrio"} · {r.role}</small>
                     </span>
-                    <strong style={{ ...s.compactScore, color: "var(--fc-primary)" }}>{fmt(r.avg_points)}</strong>
+                    <strong className="fc-stats-compact-score" style={{ ...s.compactScore, color: "var(--fc-primary)" }}>{fmt(r.avg_points)}</strong>
                   </button>
                 ))}
                 {flopThree[0] && flopThree[0].player_id !== topThree[0]?.player_id && (
@@ -658,6 +760,45 @@ export default function Statistiche() {
           </section>
         )}
 
+        {!statsError && !matchdayError && !matchdayLoading && section === "coaches" && (
+          <section className="fc-stats-card fc-coach-database" style={s.card}>
+            <div style={s.sectionHead}>
+              <div>
+                <h2 style={s.sectionTitle}>Tutti gli allenatori</h2>
+                <p style={s.sectionSub}>Rendimento della squadra, modulo e impatto sulla competizione.</p>
+              </div>
+              <span className="fc-stats-count" style={s.count}>{coachRows.length}</span>
+            </div>
+
+            <div className="fc-coach-list" style={s.coachList}>
+              {coachRows.map((coach, index) => (
+                <button
+                  key={coach.coach_id}
+                  type="button"
+                  className="fc-coach-row"
+                  style={s.coachRow}
+                  onClick={() => openCoach(coach.coach_id)}
+                >
+                  <span style={s.boardRank}>{index + 1}</span>
+                  <CoachAvatar row={coach} size={42} />
+                  <span style={s.coachRowText}>
+                    <b style={s.compactName}>{coach.coach_name}</b>
+                    <small style={s.compactSub}>{coach.team_name ?? "Squadra"} · {coach.wins} vittorie · {coach.clean_sheets} clean sheet</small>
+                  </span>
+                  <span className="fc-coach-row-metric" style={s.coachRowMetric}>
+                    <strong>{fmt(coach.avg_points)}</strong>
+                    <small>media</small>
+                  </span>
+                  <span style={s.coachChevron}>›</span>
+                </button>
+              ))}
+              {coachRows.length === 0 && (
+                <div className="fc-stats-empty" style={s.empty}>Statistiche allenatori non ancora disponibili.</div>
+              )}
+            </div>
+          </section>
+        )}
+
         {!statsError && !matchdayError && !matchdayLoading && section === "compare" && (
           <section className="fc-stats-card" style={s.card}>
             <div style={s.sectionHead}>
@@ -665,6 +806,7 @@ export default function Statistiche() {
                 <h2 style={s.sectionTitle}>Confronto giocatori</h2>
                 <p style={s.sectionSub}>Dati complessivi della competizione, non della singola giornata.</p>
               </div>
+              <button type="button" style={s.linkBtn} onClick={() => setSection("overview")}>Indietro</button>
             </div>
 
             <div style={s.comparePickers}>
@@ -743,12 +885,13 @@ function StatsNotice({ message, onRetry }: { message: string; onRetry?: () => vo
   );
 }
 
-function MiniTrend({ points }: { points: PlayerHistoryPoint[] }) {
+function MiniTrend({ points, dark }: { points: PlayerHistoryPoint[]; dark?: boolean }) {
   return (
     <DotAreaChart
       points={points.map((point) => ({ label: `G${point.matchday_number}`, value: Number(point.points) || 0 }))}
       accentIndex={points.length - 1}
       ariaLabel="Andamento del punteggio per giornata"
+      dark={dark}
     />
   );
 }
@@ -1018,4 +1161,17 @@ const s: Record<string, React.CSSProperties> = {
   resultRowActive: { background: "#f0fdf4" },
   resultText: { minWidth: 0, display: "grid", gap: 2, color: "#0f172a", fontSize: 13 },
   resultMetric: { color: "#15803d", fontSize: 13, fontWeight: 1000, fontVariantNumeric: "tabular-nums" },
+  coachHighlight: { background: "linear-gradient(145deg,#ffffff 0%,#f0fdf4 100%)", border: "1px solid rgba(21,128,61,.18)", borderRadius: 20, padding: 14, boxShadow: "0 10px 24px rgba(15,23,42,.055)" },
+  coachHighlightMain: { width: "100%", display: "grid", gridTemplateColumns: "52px minmax(0,1fr) auto", alignItems: "center", gap: 11, border: 0, background: "transparent", padding: 0, textAlign: "left", fontFamily: "inherit", cursor: "pointer" },
+  coachHighlightScore: { color: "#15803d", fontSize: 25, lineHeight: 1, fontWeight: 1000, fontVariantNumeric: "tabular-nums" },
+  coachAvatar: { display: "inline-grid", placeItems: "center", flexShrink: 0, borderRadius: "50%", overflow: "hidden", background: "linear-gradient(145deg,#fff1e2,#ffcf9c)", border: "1.5px solid #e07b1a", boxShadow: "0 0 0 4px rgba(224,123,26,.10), 0 5px 16px rgba(224,123,26,.14)" },
+  coachAvatarImg: { width: "100%", height: "100%", objectFit: "cover", display: "block" },
+  coachInitials: { color: "#bd5c0a", fontSize: 12, fontWeight: 1000, letterSpacing: ".02em" },
+  coachList: { display: "grid", gap: 8 },
+  coachRow: { width: "100%", display: "grid", gridTemplateColumns: "26px 42px minmax(0,1fr) auto 15px", alignItems: "center", gap: 9, border: "1px solid #e5e7eb", background: "#fbfdfb", borderRadius: 15, padding: "10px 9px", textAlign: "left", fontFamily: "inherit", cursor: "pointer", boxShadow: "0 4px 12px rgba(15,23,42,.035)" },
+  coachRowText: { minWidth: 0, display: "grid", gap: 2 },
+  coachRowMetric: { display: "grid", justifyItems: "end", gap: 2 },
+  coachRowMetricValue: { color: "#15803d", fontSize: 15, fontWeight: 1000, fontVariantNumeric: "tabular-nums" },
+  coachRowMetricLabel: { color: "#64748b", fontSize: 9, fontWeight: 900 },
+  coachChevron: { color: "#94a3b8", fontSize: 22, lineHeight: 1 },
 };

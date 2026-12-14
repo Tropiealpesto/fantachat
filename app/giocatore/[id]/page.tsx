@@ -392,6 +392,7 @@ export default function Giocatore() {
                               accentIndex={contributionChart.goalIndex}
                               ariaLabel={`Contributi al punteggio della giornata ${h.matchday_number}`}
                               height={148}
+                              dark={app.uiTheme === "dark"}
                             />
                           </div>
 
