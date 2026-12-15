@@ -328,7 +328,6 @@ export default function Giocatore() {
                   <h2 style={s.sectionTitle}>Forma recente</h2>
                   <p style={s.sectionSub}>Le ultime cinque giornate disponibili.</p>
                 </div>
-                <span style={s.formBadge}>{recentForm.history.length ? "LIVE" : "—"}</span>
               </div>
 
               {recentForm.history.length ? (
@@ -473,7 +472,6 @@ const s: Record<string, React.CSSProperties> = {
   kpis: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, marginTop: 14 },
   kpi: { minWidth: 0, background: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: 12, padding: "9px 7px", display: "grid", gap: 3, textAlign: "center" },
   formCard: { background: "white", border: "1px solid #e5e7eb", borderRadius: 16, padding: 14, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
-  formBadge: { borderRadius: 999, padding: "5px 8px", background: "#ecfdf3", color: "#15803d", fontSize: 9.5, fontWeight: 1000, letterSpacing: ".04em" },
   formLayout: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 92px", gap: 10, alignItems: "center" },
   formChart: { minWidth: 0, overflow: "hidden" },
   formStats: { display: "grid", gap: 8, borderLeft: "1px solid #e5e7eb", paddingLeft: 10 },
