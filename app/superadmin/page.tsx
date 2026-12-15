@@ -61,6 +61,16 @@ type Fixture = {
   status: string;
 };
 
+type MatchdayOverview = {
+  matchday_number: number;
+  status: string;
+  league_count: number;
+  open_league_count: number;
+  slot_start: string | null;
+  deadline_end_at: string | null;
+  updated_at: string | null;
+};
+
 const EMPTY_STATS: Stats = {
   goals: 0, assists: 0, yellow: 0, red: 0,
   goals_conceded: 0, pen_saved: 0, pen_missed: 0, clean_sheet: false,
@@ -594,6 +604,24 @@ function CompetizioniTab(props: {
   );
 }
 
+function matchdayStatusLabel(status: string) {
+  if (status === "open") return "APERTA";
+  if (status === "locked") return "CHIUSA";
+  if (status === "completed") return "COMPLETATA";
+  return "NON APERTA";
+}
+
+function formatMatchdayDate(value: string) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Orario non impostato";
+  return new Intl.DateTimeFormat("it-IT", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
+
 function GiornateTab(props: {
   competition: Competition;
   matchday: number;
@@ -608,8 +636,40 @@ function GiornateTab(props: {
     return d.toISOString().slice(0, 16);
   });
   const [busy, setBusy] = useState<string | null>(null);
+  const [overview, setOverview] = useState<MatchdayOverview[]>([]);
+  const [loadingOverview, setLoadingOverview] = useState(true);
+  const [overviewError, setOverviewError] = useState<string | null>(null);
 
   const seasonId = props.competition.active_season_id;
+
+  const loadOverview = useCallback(async () => {
+    if (!seasonId) {
+      setOverview([]);
+      setLoadingOverview(false);
+      return;
+    }
+
+    setLoadingOverview(true);
+    setOverviewError(null);
+    const { data, error } = await supabase.rpc("superadmin_get_matchday_overview", {
+      p_competition_id: props.competition.id,
+      p_season_id: seasonId,
+    });
+
+    if (error) {
+      setOverviewError(humanError(error, "Non è stato possibile leggere lo stato delle giornate."));
+      setOverview([]);
+    } else {
+      setOverview((data ?? []) as MatchdayOverview[]);
+    }
+    setLoadingOverview(false);
+  }, [props.competition.id, seasonId]);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      void loadOverview();
+    });
+  }, [loadOverview]);
 
   async function openMatchday() {
     props.setErr(null);
@@ -637,6 +697,7 @@ function GiornateTab(props: {
     }
 
     props.setMsg(String(data ?? "Giornata aperta"));
+    await loadOverview();
 
     const { data: sessionData } = await supabase.auth.getSession();
     const token = sessionData.session?.access_token;
@@ -681,10 +742,64 @@ function GiornateTab(props: {
     }
 
     props.setMsg(String(data ?? "Giornata chiusa"));
+    await loadOverview();
   }
 
   return (
     <section style={{ ...s.card, ...s.matchdayCard }}>
+      <section style={s.matchdayOverviewCard} aria-label="Stato delle giornate">
+        <div style={s.sectionHeadingRow}>
+          <div>
+            <span style={s.eyebrow}>Quadro operativo</span>
+            <h2 style={s.smallTitle}>Giornate create</h2>
+          </div>
+          <span style={s.matchdayOverviewCount}>
+            {overview.filter((item) => item.status === "open").length} aperte
+          </span>
+        </div>
+        <p style={s.actionHelp}>Qui vedi quali giornate esistono davvero per questa competizione e quali sono aperte in questo momento.</p>
+
+        {loadingOverview ? (
+          <div style={s.matchdayOverviewEmpty}>Caricamento stato giornate...</div>
+        ) : overviewError ? (
+          <div style={s.matchdayOverviewError}>{overviewError}</div>
+        ) : overview.length === 0 ? (
+          <div style={s.matchdayOverviewEmpty}>Nessuna giornata è stata ancora creata.</div>
+        ) : (
+          <div style={s.matchdayOverviewList}>
+            {overview.map((item) => {
+              const isSelected = item.matchday_number === props.matchday;
+              const isOpen = item.status === "open";
+              return (
+                <div
+                  key={item.matchday_number}
+                  style={{
+                    ...s.matchdayOverviewRow,
+                    ...(isSelected ? s.matchdayOverviewRowSelected : {}),
+                  }}
+                >
+                  <div style={s.matchdayOverviewMain}>
+                    <strong>G{item.matchday_number}</strong>
+                    <span>{isOpen ? `Aperta in ${item.open_league_count}/${item.league_count} leghe` : matchdayStatusLabel(item.status)}</span>
+                  </div>
+                  <div style={s.matchdayOverviewMeta}>
+                    <span
+                      style={{
+                        ...s.matchdayStatus,
+                        ...(isOpen ? s.matchdayStatusOpen : item.status === "locked" ? s.matchdayStatusLocked : s.matchdayStatusScheduled),
+                      }}
+                    >
+                      {matchdayStatusLabel(item.status)}
+                    </span>
+                    <small>{item.slot_start ? formatMatchdayDate(item.slot_start) : "Orario non impostato"}</small>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
       <div style={s.sectionHeadingRow}>
         <div>
           <span style={s.eyebrow}>Operazioni giornata</span>
@@ -1271,6 +1386,19 @@ const s: Record<string, React.CSSProperties> = {
   contextHelp: { margin: 0, color: "#64748b", fontSize: 11.5, lineHeight: 1.35, fontWeight: 750 },
   eyebrow: { display: "block", color: "#15803d", fontSize: 10.5, lineHeight: 1.1, fontWeight: 1000, textTransform: "uppercase", letterSpacing: ".06em" },
   matchdayCard: { borderColor: "#dbeafe", boxShadow: "0 6px 20px rgba(37,99,235,.06)" },
+  matchdayOverviewCard: { display: "grid", gap: 9, padding: 12, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 15 },
+  matchdayOverviewCount: { borderRadius: 999, padding: "6px 9px", background: "#dcfce7", color: "#15803d", fontSize: 11, fontWeight: 1000 },
+  matchdayOverviewList: { display: "grid", gap: 6, maxHeight: 300, overflowY: "auto", paddingRight: 2 },
+  matchdayOverviewRow: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "9px 10px", borderRadius: 12, background: "white", border: "1px solid #e5e7eb" },
+  matchdayOverviewRowSelected: { borderColor: "#93c5fd", boxShadow: "0 0 0 2px rgba(59,130,246,.1)" },
+  matchdayOverviewMain: { display: "grid", gap: 2, minWidth: 0 },
+  matchdayOverviewMeta: { display: "grid", justifyItems: "end", gap: 3, flexShrink: 0 },
+  matchdayStatus: { borderRadius: 999, padding: "4px 7px", fontSize: 9.5, fontWeight: 1000, letterSpacing: ".04em" },
+  matchdayStatusOpen: { background: "#dcfce7", color: "#15803d" },
+  matchdayStatusLocked: { background: "#e5e7eb", color: "#475569" },
+  matchdayStatusScheduled: { background: "#ffedd5", color: "#c2410c" },
+  matchdayOverviewEmpty: { padding: "10px 11px", borderRadius: 11, background: "white", border: "1px dashed #cbd5e1", color: "#64748b", fontSize: 12, fontWeight: 800 },
+  matchdayOverviewError: { padding: "10px 11px", borderRadius: 11, background: "#fff1f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 12, fontWeight: 800 },
   sectionHeadingRow: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 },
   matchdayNumber: { display: "grid", placeItems: "center", minWidth: 52, height: 40, borderRadius: 12, background: "#eff6ff", color: "#2563eb", fontSize: 16, fontWeight: 1000 },
   operationContext: { display: "grid", gap: 3, padding: "11px 12px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 13, color: "#0f172a" },

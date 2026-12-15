@@ -16,15 +16,15 @@ const STAT_TYPES = {
   penSaved: ["Penalty Saved", "Penalties Saved"],
   xg: ["Expected Goals (xG)", "Expected Goals"],
   xa: ["Expected Assists (xA)", "Expected Assists"],
-  npxg: ["Non-Penalty Expected Goals", "npxG"],
+  npxg: ["Non-Penalty Expected Goals", "Non Penalty Expected Goals", "Non-Penalty xG", "Non Penalty xG", "npxG", "NPxG"],
   passesCompleted: ["Accurate Passes", "Successful Passes"],
   passAccuracy: ["Accurate Passes Percentage", "Successful Passes Percentage"],
   tackles: ["Tackles"],
   interceptions: ["Interceptions"],
   saves: ["Saves"],
-  possession: ["Ball Possession %"],
+  possession: ["Ball Possession %", "Possession", "Ball Possession"],
   shotsTotal: ["Total Shots", "Shots Total", "Total shots"],
-  shotsOnTarget: ["Shots On Target", "On Target", "Shots on Target"],
+  shotsOnTarget: ["Shots On Target", "On Target", "Shots on Target", "Shots on target"],
   shotsOffTarget: ["Shots Off Target", "Off Target", "Shots off Target"],
   shotsBlocked: ["Blocked Shots", "Shots Blocked", "Blocked shots"],
   bigChances: ["Big Chances Created", "Big Chances"],
@@ -281,7 +281,7 @@ function normalizeStatName(value) {
   return String(value ?? "")
     .trim()
     .toLowerCase()
-    .replace(/[_-]+/g, " ")
+    .replace(/[_\-/]+/g, " ")
     .replace(/[()%]/g, " ")
     .replace(/\s+/g, " ");
 }
@@ -295,9 +295,30 @@ function statNames(detail) {
 }
 
 function numericStatValue(value) {
-  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
-  const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."));
-  return Number.isFinite(parsed) ? parsed : 0;
+  return nullableNumericStatValue(value) ?? 0;
+}
+
+function nullableNumericStatValue(value) {
+  let raw = value;
+  if (raw && typeof raw === "object") {
+    raw = raw.value ?? raw.number ?? raw.total ?? raw.amount ?? raw.display ?? raw.display_value;
+  }
+  if (typeof raw === "number") return Number.isFinite(raw) ? raw : null;
+  const parsed = Number(String(raw ?? "").replace("%", "").replace(",", ".").trim());
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function statRawValue(detail) {
+  return detail?.data?.value ?? detail?.value ?? detail?.data?.number ?? detail?.data?.total ?? null;
+}
+
+function statParticipantId(stat) {
+  return stat?.participant_id
+    ?? stat?.participant?.id
+    ?? stat?.participant?.participant_id
+    ?? stat?.team_id
+    ?? stat?.team?.id
+    ?? null;
 }
 
 function statValue(details, names, options = {}) {
@@ -318,8 +339,7 @@ function statValue(details, names, options = {}) {
       return wanted.some((name) => types.some((type) => type === name));
     }) ?? rows[0];
 
-  const value = found?.data?.value;
-  return numericStatValue(value);
+  return numericStatValue(statRawValue(found));
 }
 
 export function intStatValue(details, names, options = {}) {
@@ -339,7 +359,7 @@ function teamStatValue(statistics, participantId, names, options = {}) {
   const wanted = names.map(normalizeStatName);
   const excluded = (options.exclude ?? []).map(normalizeStatName);
   const rows = (statistics ?? []).filter((stat) => {
-    if (stat.participant_id !== participantId) return false;
+    if (Number(statParticipantId(stat)) !== Number(participantId)) return false;
     const types = statNames(stat);
     if (types.length === 0) return false;
     if (excluded.some((name) => types.some((type) => type === name || type.includes(name)))) return false;
@@ -352,8 +372,7 @@ function teamStatValue(statistics, participantId, names, options = {}) {
       return wanted.some((name) => types.some((type) => type === name));
     }) ?? rows[0];
 
-  const value = found?.data?.value;
-  return numericStatValue(value);
+  return numericStatValue(statRawValue(found));
 }
 
 function teamIntStatValue(statistics, participantId, names, options = {}) {
@@ -364,7 +383,7 @@ function nullableTeamStatValue(statistics, participantId, names, options = {}) {
   const wanted = names.map(normalizeStatName);
   const excluded = (options.exclude ?? []).map(normalizeStatName);
   const rows = (statistics ?? []).filter((stat) => {
-    if (stat.participant_id !== participantId) return false;
+    if (Number(statParticipantId(stat)) !== Number(participantId)) return false;
     const types = statNames(stat);
     if (types.length === 0) return false;
     if (excluded.some((name) => types.some((type) => type === name || type.includes(name)))) return false;
@@ -376,9 +395,7 @@ function nullableTeamStatValue(statistics, participantId, names, options = {}) {
     const types = statNames(stat);
     return wanted.some((name) => types.some((type) => type === name));
   }) ?? rows[0];
-  const value = found?.data?.value;
-  const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."));
-  return Number.isFinite(parsed) ? parsed : null;
+  return nullableNumericStatValue(statRawValue(found));
 }
 
 function expectedStatValue(detail, participantId, names) {
@@ -388,8 +405,7 @@ function expectedStatValue(detail, participantId, names) {
     ...(Array.isArray(detail?.xGFixture?.expected) ? detail.xGFixture.expected : []),
   ];
   const rows = expectedRows.filter((stat) => {
-    const statParticipantId = stat.participant_id ?? stat.participant?.id;
-    if (Number(statParticipantId) !== Number(participantId)) return false;
+    if (Number(statParticipantId(stat)) !== Number(participantId)) return false;
     const types = [
       stat.type?.name,
       stat.type?.developer_name,
@@ -400,9 +416,7 @@ function expectedStatValue(detail, participantId, names) {
     return wanted.some((name) => types.some((type) => type === name || type.includes(name)));
   });
   const found = rows[0];
-  const value = found?.data?.value ?? found?.value;
-  const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."));
-  return Number.isFinite(parsed) ? parsed : null;
+  return nullableNumericStatValue(statRawValue(found));
 }
 
 function displayName(person) {

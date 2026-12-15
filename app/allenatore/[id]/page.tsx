@@ -263,7 +263,7 @@ export default function Allenatore() {
                     <p style={s.sectionSub}>Numeri aggregati delle giornate disponibili.</p>
                     <Metric label="Gol fatti" value={String(coach.goals_for)} />
                     <Metric label="Gol subiti" value={String(coach.goals_against)} tone="negative" />
-                    <Metric label="Tiri medi" value={metricValue(coach.avg_shots)} />
+                    <Metric label="Tiri a partita" value={metricValue(coach.avg_shots)} />
                     <Metric label="Possesso medio" value={percentageValue(coach.avg_possession)} />
                   </div>
                 </section>
@@ -292,9 +292,9 @@ export default function Allenatore() {
                 <p style={s.sectionSub}>Questa vista usa dati importati per la squadra. n.d. = dato non disponibile.</p>
                 <div style={s.tacticRows}>
                   <Metric label="Possesso medio" value={percentageValue(coach.avg_possession)} />
-                  <Metric label="Tiri medi" value={metricValue(coach.avg_shots)} />
-                  <Metric label="Tiri nello specchio" value={metricValue(coach.avg_shots_on_target)} />
-                  <Metric label="npxG medio" value={metricValue(coach.avg_npxg)} />
+                  <Metric label="Tiri a partita" value={metricValue(coach.avg_shots)} />
+                  <Metric label="Tiri nello specchio a partita" value={metricValue(coach.avg_shots_on_target)} />
+                  <Metric label="npxG a partita" value={metricValue(coach.avg_npxg)} />
                   <Metric label="Percentuale vittorie" value={percentageValue(coach.win_rate)} />
                 </div>
               </section>
@@ -403,6 +403,7 @@ function CoachRecap({
                   <CoachRecapStat label="Gol fatti" value={item.goals_for == null ? "—" : String(Math.round(number(item.goals_for)))} />
                   <CoachRecapStat label="Gol subiti" value={item.goals_against == null ? "—" : String(Math.round(number(item.goals_against)))} />
                   <CoachRecapStat label="Tiri" value={item.shots_total == null ? "—" : String(Math.round(number(item.shots_total)))} />
+                  <CoachRecapStat label="Tiri nello specchio" value={item.shots_on_target == null ? "—" : String(Math.round(number(item.shots_on_target)))} />
                   <CoachRecapStat label="Possesso" value={percentageValue(item.possession)} />
                   <CoachRecapStat label="Punteggio" value={signedFmt(item.points)} tone={number(item.points) < 0 ? "negative" : "positive"} />
                   <div className="fc-coach-breakdown-note" style={s.breakdownNote}>
