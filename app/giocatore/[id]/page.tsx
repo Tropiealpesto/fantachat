@@ -73,21 +73,21 @@ function playerLabel(data: NonNullable<PlayerDetail>) {
   return data.role === "P" ? (data.team_name || data.player_name) : data.player_name;
 }
 
-function RoleBadge({ role }: { role: string }) {
+function RoleBadge({ role, size = 42 }: { role: string; size?: number }) {
   const c = ROLE_META[role] ?? { bg: "#f1f5f9", fg: "#475569" };
   return (
-    <span className={`fc-role-badge fc-role-${role}`} style={{ ...s.roleBadge, background: c.bg, color: c.fg }}>
+    <span className={`fc-role-badge fc-role-${role}`} style={{ ...s.roleBadge, width: size, height: size, background: c.bg, color: c.fg }}>
       {role}
     </span>
   );
 }
 
-function PlayerAvatar({ data }: { data: NonNullable<PlayerDetail> }) {
+function PlayerAvatar({ data, size = 42 }: { data: NonNullable<PlayerDetail>; size?: number }) {
   const [failed, setFailed] = useState(false);
 
   if (data.image_url && !failed) {
     return (
-      <span style={s.avatarWrap}>
+      <span style={{ ...s.avatarWrap, width: size, height: size }}>
         <img
           src={data.image_url}
           alt=""
@@ -96,12 +96,12 @@ function PlayerAvatar({ data }: { data: NonNullable<PlayerDetail> }) {
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
         />
-        <span style={s.avatarRole}>{data.role}</span>
+        <span style={{ ...s.avatarRole, width: size > 50 ? 22 : 17, height: size > 50 ? 22 : 17, fontSize: size > 50 ? 10 : 9 }}>{data.role}</span>
       </span>
     );
   }
 
-  return <RoleBadge role={data.role} />;
+  return <RoleBadge role={data.role} size={size} />;
 }
 
 function num(value: number | null | undefined) {
@@ -214,35 +214,6 @@ function buildBreakdown(data: NonNullable<PlayerDetail>, h: PlayerHistory): Brea
   return lines;
 }
 
-function chartLabel(label: string) {
-  const labels: Record<string, string> = {
-    "Gol segnati": "Gol",
-    "Passaggi riusciti": "Passaggi",
-    "Precisione passaggi": "Precisione",
-    "Rigori sbagliati": "Rigori sb.",
-    "Rigori parati": "Rigori par.",
-    "Porta inviolata": "Porta inviolata",
-    "Gol subiti": "Gol subiti",
-    "Bonus avanzati": "Bonus",
-  };
-  return labels[label] ?? label;
-}
-
-function buildContributionChart(h: PlayerHistory, breakdown: BreakdownLine[]) {
-  const points = breakdown.map((line) => ({ label: chartLabel(line.label), value: line.points }));
-  let goalIndex = breakdown.findIndex((line) => line.label === "Gol segnati");
-  const goalPoints = round2(num(h.goals) * 3);
-
-  if (goalIndex < 0) {
-    points.unshift({ label: "Gol", value: goalPoints });
-    goalIndex = 0;
-  } else {
-    points[goalIndex] = { label: "Gol", value: goalPoints };
-  }
-
-  return { points, goalIndex, goalPoints };
-}
-
 async function withCatalogImage(playerId: string, data: PlayerDetail) {
   if (!data || data.image_url) return data;
 
@@ -304,6 +275,17 @@ export default function Giocatore() {
     return `${positives}/${data.history.length} giornate positive`;
   }, [data]);
 
+  const recentForm = useMemo(() => {
+    const history = data?.history ?? [];
+    const recent = history.slice(-5);
+    return {
+      history: recent,
+      goals: recent.reduce((sum, item) => sum + num(item.goals), 0),
+      assists: recent.reduce((sum, item) => sum + num(item.assists), 0),
+      appearances: recent.length,
+    };
+  }, [data]);
+
   if (!app.ready || loading) return <LoadingScreen />;
 
   return (
@@ -322,8 +304,8 @@ export default function Giocatore() {
             <section className="fc-player-hero" style={s.hero} data-tutorial-target="player-summary">
               <CompetitionBadge name={app.competitionName} type={app.competitionType} />
 
-              <div style={s.identity}>
-                <PlayerAvatar data={data} />
+              <div style={{ ...s.identity, gridTemplateColumns: "78px minmax(0,1fr)" }}>
+                <PlayerAvatar data={data} size={78} />
                 <div style={{ minWidth: 0 }}>
                   <h1 style={s.title}>{playerLabel(data)}</h1>
                   <p style={s.subtitle}>
@@ -340,6 +322,37 @@ export default function Giocatore() {
               </div>
             </section>
 
+            <section className="fc-player-card fc-player-form-card" style={s.formCard}>
+              <div style={s.sectionHead}>
+                <div>
+                  <h2 style={s.sectionTitle}>Forma recente</h2>
+                  <p style={s.sectionSub}>Le ultime cinque giornate disponibili.</p>
+                </div>
+                <span style={s.formBadge}>{recentForm.history.length ? "LIVE" : "—"}</span>
+              </div>
+
+              {recentForm.history.length ? (
+                <div style={s.formLayout}>
+                  <div style={s.formChart}>
+                    <DotAreaChart
+                      points={recentForm.history.map((item) => ({ label: `G${item.matchday_number}`, value: Number(item.points) }))}
+                      accentIndex={recentForm.history.length - 1}
+                      ariaLabel="Forma recente del calciatore"
+                      height={132}
+                      dark={app.uiTheme === "dark"}
+                    />
+                  </div>
+                  <div style={s.formStats}>
+                    <FormStat label="Gol" value={String(recentForm.goals)} />
+                    <FormStat label="Assist" value={String(recentForm.assists)} />
+                    <FormStat label="Presenze" value={String(recentForm.appearances)} />
+                  </div>
+                </div>
+              ) : (
+                <div style={s.formEmpty}>Nessun dato recente disponibile.</div>
+              )}
+            </section>
+
             <section className="fc-player-card" style={s.card} data-tutorial-target="player-history">
               <div style={s.sectionHead}>
                 <div>
@@ -354,7 +367,6 @@ export default function Giocatore() {
                   const points = Number(h.points);
                   const open = openMatchday === h.matchday_number;
                   const breakdown = buildBreakdown(data, h);
-                  const contributionChart = buildContributionChart(h, breakdown);
                   const debugTotal = round2(breakdown.reduce((sum, line) => sum + line.points, 0));
                   const delta = round2(points - debugTotal);
 
@@ -380,20 +392,6 @@ export default function Giocatore() {
                           <div style={s.breakdownHead}>
                             <span>Dettaglio punteggio</span>
                             <b>{signedFmt2(points)}</b>
-                          </div>
-
-                          <div style={s.chartBlock}>
-                            <div style={s.chartHead}>
-                              <span>Contributi al punteggio</span>
-                              <span style={s.goalTag}>Gol {signedFmt2(contributionChart.goalPoints)} pt</span>
-                            </div>
-                            <DotAreaChart
-                              points={contributionChart.points}
-                              accentIndex={contributionChart.goalIndex}
-                              ariaLabel={`Contributi al punteggio della giornata ${h.matchday_number}`}
-                              height={148}
-                              dark={app.uiTheme === "dark"}
-                            />
                           </div>
 
                           {breakdown.map((line) => (
@@ -452,6 +450,15 @@ function Kpi({ label, value, positive, negative }: { label: string; value: strin
   );
 }
 
+function FormStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={s.formStat}>
+      <span style={s.formStatLabel}>{label}</span>
+      <b style={s.formStatValue}>{value}</b>
+    </div>
+  );
+}
+
 const s: Record<string, React.CSSProperties> = {
   container: { maxWidth: 520, margin: "0 auto", padding: "14px 14px 100px", display: "grid", gap: 10 },
   backBtn: { justifySelf: "start", border: "1px solid #e5e7eb", background: "white", color: "#0f172a", borderRadius: 12, padding: "9px 12px", fontSize: 12.5, fontWeight: 900, fontFamily: "inherit", cursor: "pointer", boxShadow: "0 3px 10px rgba(15,23,42,.05)" },
@@ -465,6 +472,15 @@ const s: Record<string, React.CSSProperties> = {
   subtitle: { margin: "4px 0 0", color: "#64748b", fontSize: 12.5, fontWeight: 800 },
   kpis: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 7, marginTop: 14 },
   kpi: { minWidth: 0, background: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: 12, padding: "9px 7px", display: "grid", gap: 3, textAlign: "center" },
+  formCard: { background: "white", border: "1px solid #e5e7eb", borderRadius: 16, padding: 14, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
+  formBadge: { borderRadius: 999, padding: "5px 8px", background: "#ecfdf3", color: "#15803d", fontSize: 9.5, fontWeight: 1000, letterSpacing: ".04em" },
+  formLayout: { display: "grid", gridTemplateColumns: "minmax(0,1fr) 92px", gap: 10, alignItems: "center" },
+  formChart: { minWidth: 0, overflow: "hidden" },
+  formStats: { display: "grid", gap: 8, borderLeft: "1px solid #e5e7eb", paddingLeft: 10 },
+  formStat: { display: "grid", gap: 1, paddingBottom: 7, borderBottom: "1px solid #eef2f7" },
+  formStatLabel: { color: "#64748b", fontSize: 11, fontWeight: 800 },
+  formStatValue: { color: "#15803d", fontSize: 20, lineHeight: 1, fontWeight: 1000, fontVariantNumeric: "tabular-nums" },
+  formEmpty: { border: "1px dashed #dbe4dc", borderRadius: 11, padding: 11, color: "#64748b", fontSize: 12, fontWeight: 800, textAlign: "center" },
   card: { background: "white", border: "1px solid #e5e7eb", borderRadius: 16, padding: 14, boxShadow: "0 4px 14px rgba(15,23,42,.045)" },
   sectionHead: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 10 },
   sectionTitle: { margin: 0, color: "#0f172a", fontSize: 17, fontWeight: 1000, letterSpacing: "-0.02em" },
